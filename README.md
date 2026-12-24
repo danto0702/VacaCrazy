@@ -25,12 +25,12 @@ Three.js y Tone.js van incluidos en `vacas_locas_lib/`, que debe quedar junto al
 | Ruta | Contenido |
 |---|---|
 | `vacas_locas_abrego.html` | El juego completo en un archivo. **Se genera: no lo edites a mano** |
-| `vacas_locas_lib/` | Three.js r128 y Tone.js 14.8.49, con sus licencias |
+| `vacas_locas_lib/` | Three.js r128 y Tone.js 14.8.49, con sus licencias, y la música que suena en el juego |
 | `src/` | Fuentes. `sim.js` reglas, mapas y bots · `mundo.js` escenarios · `personajes.js` · `audio.js` música y efectos · `red.js` salas en línea · `app.js` cámara, controles e interfaz · `cabeza.html` HTML y estilos |
 | `armar.sh` | Une `src/` en el juego |
 | `docs/GDD.md` | Documento de diseño original |
 | `docs/DECISIONES.md` | Cambios frente al GDD, mapa, balance y pendientes |
-| `musica/` | Los tres temas originales en MP3, solo para escucharlos: el juego los sintetiza |
+| `musica/` | Los tres temas originales en MP3, en mejor calidad, para escucharlos aparte |
 | `pruebas/` | Pruebas de mapa, balance, interfaz, red y sonido |
 
 ## Cambiar algo
@@ -50,6 +50,7 @@ node pruebas/net.cjs '?red=local&rtc=0'
 node pruebas/ambiente.cjs
 node pruebas/marco.cjs 4   # marco aislado y procesador lento
 node pruebas/perdida.cjs   # el celular cierra los gráficos
+node pruebas/sonido.cjs    # permiso de sonido de Android
 ```
 
 ## En línea

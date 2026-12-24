@@ -12,7 +12,9 @@ Trazado según vista satelital, fotos y Street View que aportó el autor (no se 
 Mundo lógico de 2000 × 1600 unidades a 0,05 m por unidad; `+x` es el este y `+y` el sur.
 
 ## Música
-Tres temas originales, sintetizados en el navegador, sin grabaciones ni melodías de terceros:
+Tres temas originales, sin grabaciones ni melodías de terceros. Se componen y sintetizan en `Papayera` (`src/audio.js`) y el juego usa su grabación en `vacas_locas_lib/*.mp3`; si falta, los sintetiza al momento. Al cambiar un tema hay que volver a grabar su MP3 (`pruebas/banda.cjs` genera el WAV).
+
+Android solo permite el sonido al levantar el dedo: el juego lo pide en cada gesto y nunca espera la respuesta.
 
 | Tema | Dónde suena | Velocidad |
 |---|---|---|

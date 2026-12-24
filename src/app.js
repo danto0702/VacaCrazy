@@ -271,7 +271,7 @@ $("#inicia").onclick=()=>{const s=linea.sala,b=bots(4,4,.6),n=r=>s.jug.filter(j=
 addEventListener("pagehide",()=>{if(linea&&linea.sala)linea.cierra()});
 
 /* ---------- arranque ---------- */
-addEventListener("pointerdown",()=>{if(pref.sonido)Son.inicia()},{once:true});Son.on=pref.sonido;
+for(const e of ["pointerdown","pointerup","touchend","click","keydown"])addEventListener(e,()=>{if(pref.sonido)Son.inicia()},{capture:true,passive:true});Son.on=pref.sonido;
 function arranca(){
   escala();ponPad(pad);pintaSon();pinta();fondo();panel("hInicio");document.body.classList.add("listo");requestAnimationFrame(cuadro);
   // la franja legal del sitio va dentro del menú, no debajo del juego
