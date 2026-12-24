@@ -127,7 +127,7 @@ body:not(.pad) #acc kbd{display:block}body:not(.pad) #acc{transform:scale(.84);t
   <section class="hoja" id="hInicio">
     <h1><span>Vacas</span> <span>Locas</span></h1>
     <p>Fiesta de fuego en el parque de Ábrego</p>
-    <div class="pila"><button class="bt p" id="rapido">Jugar ya</button><button class="bt" data-ir="hSolo">Elegir partida</button><button class="bt" data-ir="hOnline">Jugar en línea</button><button class="plano" data-ir="hAyuda">Cómo se juega</button></div>
+    <div class="pila"><button class="bt p" id="rapido">Jugar ya</button><button class="bt" data-ir="hSolo">Elegir partida</button><button class="bt" data-ir="hOnline">Jugar en línea</button><button class="plano" data-ir="hAyuda">Cómo se juega</button><button class="plano" id="graf">Gráficos</button></div>
   </section>
 
   <section class="hoja caja" id="hSolo" hidden>
@@ -184,6 +184,7 @@ body:not(.pad) #acc kbd{display:block}body:not(.pad) #acc{transform:scale(.84);t
 <div class="velo" id="menuPausa" hidden><div class="caja"><h2 id="pTit">Pausa</h2><p id="pNota" style="margin:0 0 16px"></p><div class="pila"><button class="bt p" id="sigue">Seguir jugando</button><button class="bt" id="sale">Salir al menú</button></div></div></div>
 <div class="velo" id="fin" hidden><div class="caja"><h2 id="fTit"></h2><p id="fSub" style="margin:8px 0 0"></p><div id="marc"><div><b id="fv"></b>Vacas Locas</div><div><b id="fe"></b>Espectadores</div></div><table><tbody id="fTabla"></tbody></table><p id="esperaHost">El anfitrión puede abrir la revancha.</p><div class="dos"><button class="bt p" id="otra" style="font-size:22px">Revancha</button><button class="bt" id="fMenu">Menú</button></div></div></div>
 <div id="avisos" role="status"></div>
+<div class="velo" id="sinGraf" hidden><div class="caja"><h2>Tu equipo cerró los gráficos</h2><p>Cierra otras aplicaciones y vuelve a empezar. Ya quedó en gráficos suaves.</p><button class="bt p" id="recarga" style="font-size:22px">Volver a empezar</button></div></div>
 <div id="carga"><b>Encendiendo las mechas…</b><span id="cargaTxt">Preparando el parque</span></div>
 </main>
 

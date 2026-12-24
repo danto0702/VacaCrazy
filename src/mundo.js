@@ -5,14 +5,18 @@
    Unidades lógicas (0–2000) × S = metros 3D. +x = este, +z = sur.
    ============================================================ */
 const S=.05,X=x=>(x-1000)*S,Z=y=>(y-800)*S,T=THREE;
+/* Gráficos suaves: lo normal en pantallas táctiles. Muchos celulares cierran los gráficos de la página si se les pide de golpe
+   todo el parque; aquí hay menos triángulos, menos luces, sin sombras calculadas y el mundo entra por partes. */
+const SUAVE=(()=>{const q=/[?&]graficos=(altos|suaves)/.exec(location.search);let g=q&&q[1];if(!g)try{g=(JSON.parse(localStorage.getItem("vacas_locas_prefs"))||{}).graficos}catch(e){}return g?g==="suaves":matchMedia("(pointer:coarse)").matches})();
 const lin=c=>new T.Color(c).convertSRGBToLinear();
 const geoms={
   caja:new T.BoxGeometry(1,1,1).toNonIndexed(),
-  esf:new T.SphereGeometry(.5,14,10).toNonIndexed(),
+  esf:new T.SphereGeometry(.5,SUAVE?9:14,SUAVE?6:10).toNonIndexed(),
   esfB:new T.IcosahedronGeometry(.5,1),
-  cil:new T.CylinderGeometry(.5,.5,1,14).toNonIndexed(),
-  cil8:new T.CylinderGeometry(.5,.5,1,8).toNonIndexed(),
-  cono:new T.ConeGeometry(.5,1,14).toNonIndexed(),
+  esfM:new T.IcosahedronGeometry(.5,SUAVE?0:1), // piezas pequeñas o lejanas
+  cil:new T.CylinderGeometry(.5,.5,1,SUAVE?8:14).toNonIndexed(),
+  cil8:new T.CylinderGeometry(.5,.5,1,SUAVE?5:8).toNonIndexed(),
+  cono:new T.ConeGeometry(.5,1,SUAVE?8:14).toNonIndexed(),
   prisma:(()=>{const s=new T.Shape();s.moveTo(-.5,0);s.lineTo(.5,0);s.lineTo(0,1);const g=new T.ExtrudeGeometry(s,{depth:1,bevelEnabled:false});g.translate(0,0,-.5);return g.index?g.toNonIndexed():g})()
 };
 const _m=new T.Matrix4,_q=new T.Quaternion,_e=new T.Euler,_v=new T.Vector3,_n=new T.Matrix3;
@@ -30,17 +34,26 @@ class Lote{
   cil(c,x,y,z,d,h,d2=d,rx=0,ry=0,rz=0){return this.geo(geoms.cil,c,x,y,z,d,h,d2,rx,ry,rz)}
   palo(c,a,b,g){const A=new T.Vector3(...a),B=new T.Vector3(...b),L=A.distanceTo(B),d=B.clone().sub(A).normalize(),q=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d),e=new T.Euler().setFromQuaternion(q,"YXZ");
     A.add(B).multiplyScalar(.5);return this.geo(geoms.cil8,c,A.x,A.y,A.z,g,L,g,e.x,e.y,e.z)}
-  tronco(c,x,y,z,r1,r2,h,n=12,rx=0,ry=0,rz=0){return this.geo(new T.CylinderGeometry(r1,r2,h,n),c,x,y,z,1,1,1,rx,ry,rz)}
-  malla(mat,sombra=true,recibe=true){
-    const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(this.p,3));g.setAttribute("normal",new T.Float32BufferAttribute(this.n,3));g.setAttribute("color",new T.Float32BufferAttribute(this.c,3));
+  tronco(c,x,y,z,r1,r2,h,n=12,rx=0,ry=0,rz=0){return this.geo(new T.CylinderGeometry(r1,r2,h,SUAVE?Math.min(n,r1>1?14:7):n),c,x,y,z,1,1,1,rx,ry,rz)}
+  /* normales y colores en bytes: la malla ocupa casi la mitad */
+  malla(mat,sombra=true,recibe=true,ids){
+    const N=ids?ids.length*3:this.p.length/3,p=new Float32Array(N*3),n=new Int8Array(N*4),c=new Uint8Array(N*4);
+    for(let i=0;i<N;i++){const o=ids?ids[i/3|0]*3+i%3:i;for(let k=0;k<3;k++){p[i*3+k]=this.p[o*3+k];n[i*4+k]=Math.round(this.n[o*3+k]*127);c[i*4+k]=Math.round(Math.min(1,this.c[o*3+k])*255)}c[i*4+3]=255}
+    const g=new T.BufferGeometry();g.setAttribute("position",new T.BufferAttribute(p,3));g.setAttribute("normal",new T.BufferAttribute(n,4,true));g.setAttribute("color",new T.BufferAttribute(c,4,true));
     const m=new T.Mesh(g,mat);m.castShadow=sombra;m.receiveShadow=recibe;return m}
+  /* parte la malla en losas del mapa: solo se dibujan las que se ven y ninguna es enorme */
+  losas(mat,sombra,recibe,lado=30){
+    const z=new Map;for(let t=0;t<this.p.length/9;t++){const i=t*9,k=Math.floor((this.p[i]+this.p[i+3]+this.p[i+6])/3/lado)+","+Math.floor((this.p[i+2]+this.p[i+5]+this.p[i+8])/3/lado);if(!z.has(k))z.set(k,[]);z.get(k).push(t)}
+    const r=[...z.values()].map(ids=>this.malla(mat,sombra,recibe,ids));this.p=this.n=this.c=[];return r}
 }
+/* material con relieve fino en altos; en suaves, el sencillo */
+const mate=o=>{if(!SUAVE)return new T.MeshStandardMaterial(o);const {roughness,metalness,...q}=o;return new T.MeshLambertMaterial(q)};
 const MAT={
   solido:new T.MeshLambertMaterial({vertexColors:true}),
-  chibi:new T.MeshStandardMaterial({vertexColors:true,roughness:.78,metalness:0}),
+  chibi:mate({vertexColors:true,roughness:.78,metalness:0}),
   luz:new T.MeshBasicMaterial({vertexColors:true,fog:false})
 };
-function lienzo(w,h,f){const c=document.createElement("canvas");c.width=w;c.height=h;f(c.getContext("2d"),w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=4;return t}
+function lienzo(w,h,f){const c=document.createElement("canvas"),e=SUAVE&&w*h>1e5?(w>2100?.7:.5):1,g=c.getContext("2d");c.width=w*e;c.height=h*e;g.scale(e,e);f(g,w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=SUAVE?1:4;return t}
 const LETRA='"Lilita One","Arial Black",Impact,sans-serif';
 function ajusta(g,txt,x,y,w,px){g.font=`${px}px ${LETRA}`;const m=g.measureText(txt).width;if(m>w){px*=w/m;g.font=`${px}px ${LETRA}`}g.fillText(txt,x,y);return px}
 const texBrillo=lienzo(64,64,(g)=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,"rgba(255,255,255,1)");r.addColorStop(.25,"rgba(255,255,255,.55)");r.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=r;g.fillRect(0,0,64,64)});
@@ -131,8 +144,9 @@ class Mundo{
     for(const i of this.def.items)(this["k_"+i.k]||(()=>{})).call(this,i,X(i.x),Z(i.y));
     this[id==="parque"?"bordeParque":"bordeCalle"]();
     this.cielo();
-    this.g.add(this.sol.malla(MAT.solido),this.luz.malla(MAT.luz,false,false));
+    this.g.add(...this.sol.losas(MAT.solido,true,true),...this.luz.losas(MAT.luz,false,false,60));
     this.haloPuntos();
+    this.cola=SUAVE?this.g.children.filter(o=>o.visible):[];for(const o of this.cola)o.visible=false; // entran de a tres por cuadro
   }
   add(o){this.g.add(o);return o}
   plano(t,x,y,z,w,h,ry=0,mat){const m=new T.Mesh(new T.PlaneGeometry(w,h),mat||matCara(t));m.position.set(x,y,z);m.rotation.y=ry;return this.add(m)}
@@ -141,7 +155,7 @@ class Mundo{
     const p=[],c=[],s=[],f=[];for(const h of this.halos){p.push(h[0],h[1],h[2]);const k=lin(h[3]);c.push(k.r,k.g,k.b);s.push(h[4]);f.push(h[5]?Math.random()*6+1:0)}
     const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(p,3));g.setAttribute("color",new T.Float32BufferAttribute(c,3));g.setAttribute("tam",new T.Float32BufferAttribute(s,1));g.setAttribute("fase",new T.Float32BufferAttribute(f,1));
     this.matHalo=new T.ShaderMaterial({uniforms:{t:{value:0},alto:{value:600},m:{value:texBrillo}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
-      vertexShader:"attribute vec3 color;attribute float tam,fase;uniform float t,alto;varying vec3 c;void main(){float k=fase>0.?.65+.35*sin(t*2.6+fase*5.):1.;c=color*k;vec4 p=modelViewMatrix*vec4(position,1.);gl_PointSize=min(220.,tam*alto/-p.z);gl_Position=projectionMatrix*p;}",
+      vertexShader:`attribute vec3 color;attribute float tam,fase;uniform float t,alto;varying vec3 c;void main(){float k=fase>0.?.65+.35*sin(t*2.6+fase*5.):1.;c=color*k;vec4 p=modelViewMatrix*vec4(position,1.);gl_PointSize=min(${SUAVE?"80.":"220."},tam*alto/-p.z);gl_Position=projectionMatrix*p;}`,
       fragmentShader:"uniform sampler2D m;varying vec3 c;void main(){gl_FragColor=vec4(c*texture2D(m,gl_PointCoord).a*.62,1.);}"});
     const m=new T.Points(g,this.matHalo);m.frustumCulled=false;this.add(m)}
 
@@ -168,7 +182,7 @@ class Mundo{
       for(const i of d.items){if(i.k==="farol"||i.k==="poste"){charco(i.x,i.y,230,.8);charco(i.x,i.y,110,.4)}if(i.k==="carrito"||i.k==="puesto"||i.k==="quiosco")charco(i.x,i.y,170,.8);if(i.k==="papayera")charco(i.x,i.y,190,.8);if(i.k==="fuente")charco(i.x,i.y,230,.5,"150,215,255")}
       if(d.plaza){const L=d.lim;for(let x=L[0]+100;x<L[2];x+=190){charco(x,L[1]+10,170,.6);charco(x,L[3]-10,170,.6)}for(let y=L[1]+110;y<L[3];y+=190){charco(L[0]+10,y,170,.55);charco(L[2]-10,y,170,.55)}}
     });
-    const m=new T.Mesh(new T.PlaneGeometry((ANCHO+2*M)*S,(ALTO+2*M)*S,90,70),new T.MeshLambertMaterial({map:t}));m.rotation.x=-Math.PI/2;m.receiveShadow=true;this.add(m);
+    const m=new T.Mesh(new T.PlaneGeometry((ANCHO+2*M)*S,(ALTO+2*M)*S,SUAVE?24:90,SUAVE?20:70),new T.MeshLambertMaterial({map:t}));m.rotation.x=-Math.PI/2;m.receiveShadow=true;this.add(m);
     const f=new T.Mesh(new T.PlaneGeometry(520,520),new T.MeshLambertMaterial({color:lin("#1c2136")}));f.rotation.x=-Math.PI/2;f.position.y=-.06;this.add(f);
   }
   /* ---------- objetos ---------- */
@@ -195,7 +209,7 @@ class Mundo{
     l.geo(new T.CylinderGeometry(.3,.26,.75,12),o,x,y+2.05,q,1.05,1,.75);l.caja(o2,x,y+1.76,q,.56,.09,.44);l.geo(geoms.esf,o,x,y+2.36,q,.86,.34,.5);
     l.tronco(o,x,y+2.62,q,.09,.11,.28,8);l.esf(o,x,y+2.9,q-.03,.36,.44,.38);l.esf(o2,x,y+2.94,q+.07,.46,.5,.4);l.esf(o2,x,y+2.6,q+.17,.5,.6,.26);
     for(const k of [-1,1]){l.palo(o,[x+k*.4,y+2.36,q],[x+k*.42,y+1.95,q+.22],.15);l.palo(o,[x+k*.42,y+1.95,q+.22],[x+k*.08,y+1.62,q+.4],.12)}
-    this.add(l.malla(new T.MeshStandardMaterial({vertexColors:true,roughness:.38,metalness:.35,emissive:lin("#7a4a10"),emissiveIntensity:.35})));
+    this.add(l.malla(mate({vertexColors:true,roughness:.38,metalness:.35,emissive:lin("#7a4a10"),emissiveIntensity:.35})));
     // surtidores bajos alrededor
     const N=140,pos=new Float32Array(N*3),g=new T.BufferGeometry();g.setAttribute("position",new T.BufferAttribute(pos,3));
     const pt=new T.Points(g,new T.PointsMaterial({color:lin("#d5f3ff"),size:.15,map:texBrillo,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));pt.frustumCulled=false;this.add(pt);
@@ -495,7 +509,8 @@ class Mundo{
   }
   publico(ps){
     const piel=["#c98a5e","#a86c44","#e0a878","#8a5636"],ropa=["#e2352b","#f6b81a","#16a79a","#3d6fd1","#fff","#e77f2e","#9c4fc0"],L=[new Lote,new Lote,new Lote];
-    ps.forEach(([x,z,r],i)=>{const l=L[i%3],E=(c,x,y,z,w,h=w,d=w)=>l.geo(geoms.esfB,c,x,y,z,w,h,d),k=elige(piel),h=azar(.85,1.1),c=elige(ropa),S1=Math.sin(r),C1=Math.cos(r);l.tronco("#2a2c3c",x,.4*h,z,.26,.22,.8*h,7);l.tronco(c,x,1.15*h,z,.26,.38,.9*h,8);E(k,x,1.95*h,z,.82*h);E("#1b120c",x+S1*.02,2.08*h,z-C1*.02,.86*h,.7*h,.86*h);E(k,x+S1*.1,1.92*h,z+C1*.1,.76*h);
+    if(SUAVE)ps=ps.filter((_,i)=>i%5<3);
+    ps.forEach(([x,z,r],i)=>{const l=L[i%3],E=(c,x,y,z,w,h=w,d=w)=>l.geo(geoms.esfM,c,x,y,z,w,h,d),k=elige(piel),h=azar(.85,1.1),c=elige(ropa),S1=Math.sin(r),C1=Math.cos(r);l.tronco("#2a2c3c",x,.4*h,z,.26,.22,.8*h,7);l.tronco(c,x,1.15*h,z,.26,.38,.9*h,8);E(k,x,1.95*h,z,.82*h);E("#1b120c",x+S1*.02,2.08*h,z-C1*.02,.86*h,.7*h,.86*h);E(k,x+S1*.1,1.92*h,z+C1*.1,.76*h);
       for(const a of [-1,1]){E("#1b120c",x+S1*.44*h+C1*a*.16,1.98*h,z+C1*.44*h-S1*a*.16,.1);l.palo(i%4===0?k:c,[x+C1*a*.32,1.4*h,z-S1*a*.32],i%4===0?[x+C1*a*.5,2.5*h,z-S1*a*.5]:[x+C1*a*.42+S1*.2,.85*h,z-S1*a*.42+C1*.2],.15)}
       if(i%3!==1){l.cil("#e9d8a6",x,2.3*h,z,1.15*h,.06);l.cil("#e9d8a6",x,2.44*h,z,.62*h,.3)}});
     L.forEach((l,i)=>{if(!l.p.length)return;const m=this.add(l.malla(MAT.solido,false));this.anim.push(t=>{m.position.y=Math.abs(Math.sin(t*3.6+i*1.1))*.2})})}
@@ -503,7 +518,7 @@ class Mundo{
   guirnalda(a,b,col=0){
     const L=Math.hypot(b[0]-a[0],b[2]-a[2]),p=this.curva(a,b,L*.07),v=[];for(let i=0;i<16;i++)v.push(...p[i],...p[i+1]);
     const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(v,3));this.add(new T.LineSegments(g,this._cab||(this._cab=new T.LineBasicMaterial({color:0x1a1420}))));
-    const cs=col?["#ff6a55","#ffd447","#4fe0cc","#ff9ad4","#7fb4ff"]:["#ffd98a"];for(let i=1;i<16;i++){const c=cs[i%cs.length];this.luz.geo(geoms.esfB,c,p[i][0],p[i][1]-.16,p[i][2],.24,.3,.24);this.halo(p[i][0],p[i][1]-.16,p[i][2],c,1.1,1)}}
+    const cs=col?["#ff6a55","#ffd447","#4fe0cc","#ff9ad4","#7fb4ff"]:["#ffd98a"];for(let i=1;i<16;i++){const c=cs[i%cs.length];this.luz.geo(geoms.esfM,c,p[i][0],p[i][1]-.16,p[i][2],.24,.3,.24);this.halo(p[i][0],p[i][1]-.16,p[i][2],c,1.1,1)}}
   banderines(a,b){const p=this.curva(a,b,.7),cs=["#fcd116","#2b62c4","#ce1126","#16a79a","#fff"],d=new T.Vector3(b[0]-a[0],0,b[2]-a[2]).normalize();for(let i=0;i<16;i++){const q=p[i],g=new T.BufferGeometry(),A=[q[0]-d.x*.3,q[1],q[2]-d.z*.3],B=[q[0]+d.x*.3,q[1],q[2]+d.z*.3],C=[q[0],q[1]-.75,q[2]];g.setAttribute("position",new T.Float32BufferAttribute([...A,...B,...C,...B,...A,...C],3));g.computeVertexNormals();this.sol.geo(g,cs[i%5],0,0,0)}}
   cielo(){
     const t=lienzo(2048,1024,(g,w,h)=>{const k=g.createLinearGradient(0,0,0,h*.56);k.addColorStop(0,"#0b0d2e");k.addColorStop(.45,"#1d1e55");k.addColorStop(.78,"#4a2f73");k.addColorStop(1,"#a34e6b");g.fillStyle=k;g.fillRect(0,0,w,h);for(let i=0;i<620;i++){const y=Math.random()**1.4*h*.46;g.fillStyle=`rgba(255,${200+Math.random()*55|0},${190+Math.random()*65|0},${Math.random()*.9})`;const r=Math.random()<.08?1.6:.8;g.beginPath();g.arc(Math.random()*w,y,r,0,TAU);g.fill()}
@@ -512,13 +527,14 @@ class Mundo{
     const l=new T.Mesh(new T.CircleGeometry(9,32),new T.MeshBasicMaterial({color:0xfff3d6,fog:false}));l.position.set(-70,105,-170);l.lookAt(0,0,0);this.add(l);const hl=new T.Sprite(new T.SpriteMaterial({map:texBrillo,color:0x9a8ad0,blending:T.AdditiveBlending,fog:false,depthWrite:false}));hl.scale.set(80,80,1);hl.position.copy(l.position);this.add(hl);
     for(const [R,c1,am,b,sem] of [[205,"#4b3a78",34,20,1.7],[180,"#332c62",25,12,4.2],[155,"#221f4c",17,6,8.1]]){const v=[],n=140;const H=a=>b+am*(.5+.28*Math.sin(a*3+sem)+.2*Math.sin(a*7+sem*2)+.12*Math.sin(a*17+sem*3)+.06*Math.sin(a*37));for(let i=0;i<n;i++){const a=i/n*TAU,d=(i+1)/n*TAU,p=[Math.cos(a)*R,Math.sin(a)*R],q=[Math.cos(d)*R,Math.sin(d)*R],ha=H(a),hb=H(d%TAU===0?0:d);v.push(p[0],-2,p[1],q[0],-2,q[1],q[0],hb,q[1],p[0],-2,p[1],q[0],hb,q[1],p[0],ha,p[1])}
       const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(v,3));const m=new T.Mesh(g,new T.MeshBasicMaterial({color:lin(c1),fog:false,side:T.DoubleSide}));m.renderOrder=-5;this.add(m);
-      for(let i=0;i<34;i++){const a=Math.random()*TAU;this.halo(Math.cos(a)*(R-2),azar(1,H(a)*.45),Math.sin(a)*(R-2),"#ffb860",3)}}
+      for(let i=0;i<(SUAVE?12:34);i++){const a=Math.random()*TAU;this.halo(Math.cos(a)*(R-2),azar(1,H(a)*.45),Math.sin(a)*(R-2),"#ffb860",3)}}
     // luciérnagas
     const N=70,b=[],g=new T.BufferGeometry(),p=new Float32Array(N*3);for(let i=0;i<N;i++)b.push([X(azar(300,1700)),azar(.8,4),Z(azar(500,1150)),Math.random()*9]);g.setAttribute("position",new T.BufferAttribute(p,3));const m=new T.Points(g,new T.PointsMaterial({size:.32,map:texBrillo,color:lin("#d8ff7a"),transparent:true,blending:T.AdditiveBlending,depthWrite:false}));m.frustumCulled=false;this.add(m);
     this.anim.push(t=>{for(let i=0;i<N;i++){const q=b[i];p[i*3]=q[0]+Math.sin(t*.5+q[3])*2;p[i*3+1]=q[1]+Math.sin(t*.9+q[3]*2)*.6;p[i*3+2]=q[2]+Math.cos(t*.4+q[3])*2}g.attributes.position.needsUpdate=true;m.material.opacity=.55+.35*Math.sin(t*2)});
   }
   altura(x,y){const p=this.def.plaza;return 0}
   tick(t,dt,alto,cam,yo){
+    for(let k=0;k<3&&this.cola.length;k++)this.cola.shift().visible=true;
     for(const f of this.anim)f(t,dt);this.matHalo.uniforms.t.value=t;this.matHalo.uniforms.alto.value=alto;
     for(const c of this.copas){ // ¿la copa está entre la cámara y el jugador?
       let o=1;if(yo){const vx=yo.x-cam.x,vz=yo.z-cam.z,l=vx*vx+vz*vz,u=lim(((c.x-cam.x)*vx+(c.z-cam.z)*vz)/l,0,1),d=Math.hypot(cam.x+vx*u-c.x,cam.z+vz*u-c.z),yy=cam.y+(yo.y-cam.y)*u;if(d<c.r+1.4&&yy>c.y-c.r-1.5&&yy<c.y+c.r+3)o=.2}

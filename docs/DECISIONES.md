@@ -22,6 +22,11 @@ Tres temas originales, sintetizados en el navegador, sin grabaciones ni melodía
 
 No usar canciones comerciales de papayera sin permiso. Hacen falta dos: el del autor o su editora por la obra, y el del dueño de la grabación. En Colombia la obra se protege durante la vida del autor y 80 años más (Ley 23 de 1982).
 
+## Gráficos suaves
+Un celular Android real perdió los gráficos en el menú (`webglcontextlost`). Las pantallas táctiles arrancan ahora en gráficos suaves (`SUAVE` en `src/mundo.js`): menos triángulos y luces, sin sombras calculadas, mundo por losas que entra de a poco y menú a 24 cuadros por segundo. Se cambia en el menú o con `?graficos=altos|suaves`. Si aun así se pierden los gráficos, el juego se recupera o muestra un botón para volver a empezar.
+
+`node pruebas/peso.cjs` mide la carga y `node pruebas/perdida.cjs` simula la pérdida. Referencia en partida: de unos 240 mil triángulos a menos de 105 mil.
+
 ## Balance
 Victorias de las vacas entre bots de nivel 0,6. Son muestras de 20 a 40 partidas: varían unos 15 puntos.
 

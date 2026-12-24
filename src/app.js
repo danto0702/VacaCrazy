@@ -6,24 +6,24 @@ const guarda={lee(){try{return JSON.parse(localStorage.getItem("vacas_locas_pref
   pon(o){try{if(window.PascaliaConsent&&!PascaliaConsent.permitido("preferencias"))return;localStorage.setItem("vacas_locas_prefs",JSON.stringify({...this.lee(),...o}))}catch(e){}}};
 const pref={nombre:"",rol:"e",camara:1,sonido:true,nv:3,ne:3,mapa:"parque",nivel:.6,...guarda.lee()};
 const TACTIL=matchMedia("(pointer:coarse)").matches,CALMA=matchMedia("(prefers-reduced-motion:reduce)").matches;
-let pad=TACTIL,calidad=TACTIL?1:2,ligero=false;
+let pad=TACTIL,calidad=SUAVE?0:TACTIL?1:2,ligero=0;
 const NOMBRES_V=["Lucero","Azabache","Candelo","Tizón","Relámpago","Pólvora"],NOMBRES_E=["Yuliana","Chepe","Nubia","Ramiro","Doña Carmen","Lalo","Toño","Marleny"];
 
 /* ---------- escena ---------- */
 const lz=$("#lienzo");
-const ren=new T.WebGLRenderer({canvas:lz,antialias:devicePixelRatio<2,powerPreference:"high-performance"});
-ren.outputEncoding=T.sRGBEncoding;ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.14;ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
+const ren=new T.WebGLRenderer({canvas:lz,antialias:!SUAVE&&devicePixelRatio<2,powerPreference:SUAVE?"default":"high-performance"});
+ren.outputEncoding=T.sRGBEncoding;ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.14;ren.shadowMap.enabled=!SUAVE;ren.shadowMap.type=T.PCFSoftShadowMap;
 const esc=new T.Scene;esc.fog=new T.Fog(lin("#3a2a5e").getHex(),55,210);esc.background=lin("#14133a");
 const cam=new T.PerspectiveCamera(58,1,.3,520);
-esc.add(new T.HemisphereLight(lin("#aab0ff"),lin("#a8674a"),1.05));
-const luna=new T.DirectionalLight(lin("#c9d2ff"),1.05);luna.shadow.mapSize.set(TACTIL?1024:2048,TACTIL?1024:2048);luna.castShadow=true;Object.assign(luna.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:5,far:110});luna.shadow.bias=-.0012;luna.shadow.normalBias=.04;esc.add(luna,luna.target);
-const calidas=[0,1,2,3].map(()=>{const l=new T.PointLight(lin("#ffa64a"),1.5,24,1.6);esc.add(l);return l});
-const fuego=[0,1].map(()=>{const l=new T.PointLight(lin("#ff7a24"),0,15,1.5);esc.add(l);return l});
+esc.add(new T.HemisphereLight(lin("#aab0ff"),lin("#a8674a"),SUAVE?1.2:1.05));
+const luna=new T.DirectionalLight(lin("#c9d2ff"),1.05);luna.shadow.mapSize.set(TACTIL?1024:2048,TACTIL?1024:2048);luna.castShadow=!SUAVE;Object.assign(luna.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:5,far:110});luna.shadow.bias=-.0012;luna.shadow.normalBias=.04;esc.add(luna,luna.target);
+const calidas=(SUAVE?[]:[0,1,2,3]).map(()=>{const l=new T.PointLight(lin("#ffa64a"),1.5,24,1.6);esc.add(l);return l});
+const fuego=(SUAVE?[0]:[0,1]).map(()=>{const l=new T.PointLight(lin("#ff7a24"),0,15,1.5);esc.add(l);return l});
 const fx=new Fuegos(esc,TACTIL);
 let mundo=null,anchoV=1,altoV=1;
 function ponMundo(id){if(mundo&&mundo.def.id===id)return;if(mundo){esc.remove(mundo.g);mundo.libera()}mundo=new Mundo(id);esc.add(mundo.g);
   const L=id==="parque"?[[815,735],[1185,735],[828,945],[1172,945]]:[[180,800],[700,800],[1300,800],[1820,800]];calidas.forEach((l,i)=>l.position.set(X(L[i][0]),5,Z(L[i][1])));pintaMapa()}
-function escala(){anchoV=innerWidth;altoV=innerHeight;const r=Math.min(devicePixelRatio||1,[1,1.4,2][calidad]);ren.setPixelRatio(calidad?r:Math.min(r,ligero?.6:.85));ren.setSize(anchoV,altoV,false);cam.aspect=anchoV/altoV;cam.fov=cam.aspect<1?lim(58+(1-cam.aspect)*26,58,74):56;cam.updateProjectionMatrix();ren.shadowMap.enabled=calidad>0;luna.castShadow=calidad>0}
+function escala(){anchoV=innerWidth;altoV=innerHeight;const r=Math.min(devicePixelRatio||1,[1,1.4,2][calidad]);ren.setPixelRatio(calidad?r:Math.min(devicePixelRatio||1,[SUAVE?1.25:.85,.8,.6][ligero]));ren.setSize(anchoV,altoV,false);cam.aspect=anchoV/altoV;cam.fov=cam.aspect<1?lim(58+(1-cam.aspect)*26,58,74):56;cam.updateProjectionMatrix();ren.shadowMap.enabled=calidad>0;luna.castShadow=calidad>0}
 addEventListener("resize",escala);
 
 /* ---------- estado de la partida ---------- */
@@ -178,17 +178,21 @@ function dibuja(dt){
   ren.render(esc,cam);hud(dt);
 }
 function cuadro(n){
-  requestAnimationFrame(cuadro);const real=(n-ant)/1000;if(real<=0)return;ant=n;if(!S0||!mundo)return;
+  requestAnimationFrame(cuadro);const real=(n-ant)/1000;if(real<(modo==="menu"&&SUAVE?.038:.0125)||sinGL)return;ant=n; // tope de 60 cuadros (24 en el menú del celular)
+ if(!S0||!mundo)return;
   // las animaciones se suavizan, pero la partida avanza con el reloj real: en un equipo lento no se congela el conteo
   const dt=Math.min(.1,real),q=pausa&&modo==="solo"?0:dt;tiempo+=q;avanza(q?Math.min(.26,real):0);dibuja(q||1e-4);
   // baja la calidad sola, y rápido, si el equipo no alcanza
   if(document.hidden||real>3){tl=nc=0;return}
   tl+=real;nc++;if(tl<1.5||nc<4)return;fps=nc/tl;tl=nc=0;
-  if(calidad>0?fps<(calidad===2?40:27):!ligero&&fps<20){if(++malas>=2||fps<14){if(calidad)calidad=fps<14?0:calidad-1;else ligero=true;malas=0;escala()}}else malas=0;
+  if(calidad>0?fps<(calidad===2?40:27):ligero<2&&fps<24){if(++malas>=2||fps<14){if(calidad)calidad=fps<14?0:calidad-1;else ligero++;malas=0;escala()}}else malas=0;
 }
-// si el sistema le quita la memoria gráfica a la página, se avisa y se recupera
-lz.addEventListener("webglcontextlost",e=>{e.preventDefault();aviso("El equipo pausó los gráficos. Recuperando…")});
-lz.addEventListener("webglcontextrestored",()=>{calidad=0;escala()});
+// si el sistema le quita los gráficos a la página: se deja de dibujar, se pasa a suaves y se ofrece volver a empezar
+let sinGL=false,tGL=0;
+lz.addEventListener("webglcontextlost",e=>{e.preventDefault();sinGL=true;lz.style.visibility="hidden";guarda.pon({graficos:"suaves"});tGL=setTimeout(()=>{$("#sinGraf").hidden=false},2500)});
+lz.addEventListener("webglcontextrestored",()=>{clearTimeout(tGL);$("#sinGraf").hidden=true;calidad=0;ligero=2;escala();if(mundo&&SUAVE){mundo.cola=mundo.g.children.filter(o=>o.visible);for(const o of mundo.cola)o.visible=false}setTimeout(()=>{sinGL=false;ant=performance.now();lz.style.visibility=""},400)});
+$("#recarga").onclick=()=>location.reload();
+$("#graf").textContent="Gráficos: "+(SUAVE?"suaves":"altos");$("#graf").onclick=()=>{guarda.pon({graficos:SUAVE?"altos":"suaves"});location.reload()};
 // el anfitrión sigue simulando aunque su pestaña quede en segundo plano
 try{const w=new Worker(URL.createObjectURL(new Blob(["setInterval(()=>postMessage(0),50)"])));w.onmessage=()=>{if(document.hidden&&modo!=="menu"&&modo!=="solo"&&S0){const n=performance.now(),d=(n-ant)/1000;if(d>.04){ant=n;avanza(Math.min(.25,d))}}}}catch(e){}
 document.addEventListener("visibilitychange",()=>{if(document.hidden){tec.clear();if(modo==="solo"&&S0&&S0.fase!=="fin")abrePausa()}});

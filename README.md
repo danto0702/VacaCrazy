@@ -49,6 +49,7 @@ node pruebas/net.cjs '?red=local'
 node pruebas/net.cjs '?red=local&rtc=0'
 node pruebas/ambiente.cjs
 node pruebas/marco.cjs 4   # marco aislado y procesador lento
+node pruebas/perdida.cjs   # el celular cierra los gráficos
 ```
 
 ## En línea

@@ -25,7 +25,7 @@ function manta(col){
     g.fillStyle="#d6322a";g.fillRect(0,0,30,512);g.fillRect(482,0,30,512);g.fillRect(0,0,512,14);g.fillRect(0,498,512,14);g.fillStyle="#f6b81a";g.fillRect(30,14,14,484);g.fillRect(468,14,14,484);g.fillRect(30,14,452,8);g.fillRect(30,490,452,8)});
   const g=new T.PlaneGeometry(1,1,24,8),P=g.attributes.position;
   for(let i=0;i<P.count;i++){const u=P.getX(i)*2,v=P.getY(i);let x,y;const s=Math.abs(u);if(s<.68){const a=u/.68*Math.PI/2;x=Math.sin(a)*.86;y=Math.cos(a)*.62}else{x=Math.sign(u)*(.86+(s-.68)*.35);y=-(s-.68)/.32*.72+Math.sin(v*24)*.03}const e=1-.1*Math.pow(Math.abs(v*2),3);P.setXYZ(i,x*e,y*(s<.68?e:1),v*2.75)}
-  g.computeVertexNormals();return new T.Mesh(g,new T.MeshStandardMaterial({map:t,side:T.DoubleSide,roughness:.85}));
+  g.computeVertexNormals();return new T.Mesh(g,mate({map:t,side:T.DoubleSide,roughness:.85}));
 }
 function modeloVaca(c){return una("v"+c,()=>{
   const o={},piel=PIEL[c%4],mancha=COLOR_VACA[c%4];
@@ -64,8 +64,8 @@ function modeloEsp(c){return una("e"+c,()=>{
   sombrero(l,1.72,c%2?"#efdcaa":"#c99a5a",c%2?"#1c1a22":"#7a2a16",.92);o.torso=mallaDe(l);
   l=new Lote;l.palo(col,[0,0,0],[0,-.3,.02],.24);l.palo(piel,[0,-.28,.02],[0,-.58,.08],.18);l.esf(piel,0,-.62,.1,.22);o.brazo=mallaDe(l);
   return o})}
-const ruana=()=>una("ruana",()=>{const t=lienzo(256,128,(g)=>{g.fillStyle="#d1231c";g.fillRect(0,0,256,128);g.fillStyle="#ffd447";g.fillRect(0,96,256,8);g.fillRect(0,112,256,5);g.fillStyle="#8c120e";for(let i=0;i<8;i++)g.fillRect(i*32,0,8,94)});const g=new T.CylinderGeometry(.25,1.5,.8,28,4,true),P=g.attributes.position;for(let i=0;i<P.count;i++){const a=Math.atan2(P.getZ(i),P.getX(i)),k=(.4-P.getY(i))/.8;P.setY(i,P.getY(i)+Math.sin(a*5)*.16*k)}g.computeVertexNormals();return new T.Mesh(g,new T.MeshStandardMaterial({map:t,side:T.DoubleSide,roughness:.8,emissive:0x4a0806}))});
-const corona=()=>una("corona",()=>{const l=new Lote,o="#ffc928";l.geo(new T.CylinderGeometry(.42,.38,.26,16,1,true),o,0,0,0);l.geo(new T.CylinderGeometry(.4,.36,.26,16,1,true),"#c98f12",0,0,0,-1,1,1);for(let i=0;i<6;i++){const a=i/6*TAU;l.geo(geoms.cono,o,Math.cos(a)*.41,.26,Math.sin(a)*.41,.24,.34,.12,0,-a+Math.PI/2);l.esf(["#e2352b","#3d8fd1","#4aa052"][i%3],Math.cos(a)*.42,.02,Math.sin(a)*.42,.13);l.esf("#fff3b8",Math.cos(a)*.41,.45,Math.sin(a)*.41,.1)}return l.malla(new T.MeshStandardMaterial({vertexColors:true,metalness:.35,roughness:.35,emissive:0x6a4200,side:T.DoubleSide}),false,false)});
+const ruana=()=>una("ruana",()=>{const t=lienzo(256,128,(g)=>{g.fillStyle="#d1231c";g.fillRect(0,0,256,128);g.fillStyle="#ffd447";g.fillRect(0,96,256,8);g.fillRect(0,112,256,5);g.fillStyle="#8c120e";for(let i=0;i<8;i++)g.fillRect(i*32,0,8,94)});const g=new T.CylinderGeometry(.25,1.5,.8,28,4,true),P=g.attributes.position;for(let i=0;i<P.count;i++){const a=Math.atan2(P.getZ(i),P.getX(i)),k=(.4-P.getY(i))/.8;P.setY(i,P.getY(i)+Math.sin(a*5)*.16*k)}g.computeVertexNormals();return new T.Mesh(g,mate({map:t,side:T.DoubleSide,roughness:.8,emissive:0x4a0806}))});
+const corona=()=>una("corona",()=>{const l=new Lote,o="#ffc928";l.geo(new T.CylinderGeometry(.42,.38,.26,16,1,true),o,0,0,0);l.geo(new T.CylinderGeometry(.4,.36,.26,16,1,true),"#c98f12",0,0,0,-1,1,1);for(let i=0;i<6;i++){const a=i/6*TAU;l.geo(geoms.cono,o,Math.cos(a)*.41,.26,Math.sin(a)*.41,.24,.34,.12,0,-a+Math.PI/2);l.esf(["#e2352b","#3d8fd1","#4aa052"][i%3],Math.cos(a)*.42,.02,Math.sin(a)*.42,.13);l.esf("#fff3b8",Math.cos(a)*.41,.45,Math.sin(a)*.41,.1)}return l.malla(mate({vertexColors:true,metalness:.35,roughness:.35,emissive:0x6a4200,side:T.DoubleSide}),false,false)});
 
 function rotulo(txt,col,yo){const t=lienzo(320,72,(g)=>{g.font=`40px ${LETRA}`;const w=Math.min(300,g.measureText(txt).width+34);g.fillStyle="rgba(24,14,30,.62)";g.beginPath();const x=160-w/2,r=26;g.moveTo(x+r,10);g.arcTo(x+w,10,x+w,62,r);g.arcTo(x+w,62,x,62,r);g.arcTo(x,62,x,10,r);g.arcTo(x,10,x+w,10,r);g.fill();g.textAlign="center";g.textBaseline="middle";g.fillStyle=col;ajusta(g,txt,160,39,270,38)});
   const s=new T.Sprite(new T.SpriteMaterial({map:t,depthTest:false,transparent:true,fog:false}));s.scale.set(3.2,.72,1);s.renderOrder=20;return s}
@@ -80,6 +80,7 @@ class Figura{
     else{this.br=[-1,1].map(a=>grupo(this.t,clon(m.brazo),a*.46,.72,0));this.ru=clon(ruana());this.ru.visible=false;this.ru.position.y=1.35;this.c.add(this.ru);this.co=clon(corona());this.co.visible=false;this.g.add(this.co)}
     const col=v?"#ff6a3c":"#3fe0cc";
     const a=new T.Mesh(una("aro",()=>new T.RingGeometry(1.02,1.24,36)),new T.MeshBasicMaterial({color:lin(yo?"#ffe14a":col),transparent:true,opacity:yo?.95:.55,depthWrite:false}));a.rotation.x=-Math.PI/2;a.position.y=.05;this.g.add(a);this.aro=a;
+    if(SUAVE){const b=new T.Mesh(una("sombraP",()=>new T.PlaneGeometry(2.6,2.6)),una("matSombraP",()=>new T.MeshBasicMaterial({color:0x0c0618,alphaMap:lienzo(64,64,g=>{const r=g.createRadialGradient(32,32,2,32,32,32);r.addColorStop(0,"#fff");r.addColorStop(1,"#000");g.fillStyle=r;g.fillRect(0,0,64,64)}),transparent:true,opacity:.6,depthWrite:false})));b.rotation.x=-Math.PI/2;b.position.y=.04;this.g.add(b)}
     if(yo){const f=new T.Mesh(una("flecha",()=>{const s=new T.Shape();s.moveTo(0,2.15);s.lineTo(.42,1.45);s.lineTo(-.42,1.45);return new T.ShapeGeometry(s)}),a.material);f.rotation.x=-Math.PI/2;f.rotation.z=Math.PI;f.position.y=.05;this.fl=grupo(this.g,f)}
     else{this.no=rotulo(p.nombre,v?"#ffb08a":"#a6fff2");this.no.position.y=v?5.9:3.6;this.g.add(this.no)}
   }
@@ -144,10 +145,10 @@ class Cucarachero{
 
 /* Partículas: dos nubes de puntos con capacidad fija (chispas aditivas y humo) */
 class Fuegos{
-  constructor(esc,bajo){this.a=this.nube(bajo?900:2200,true);this.b=this.nube(bajo?90:240,false);esc.add(this.b.m,this.a.m)}
+  constructor(esc,bajo){this.a=this.nube(SUAVE?420:bajo?900:2200,true);this.b=this.nube(SUAVE?50:bajo?90:240,false);esc.add(this.b.m,this.a.m)}
   nube(N,ad){const g=new T.BufferGeometry(),o={N,i:0,pos:new Float32Array(N*3),col:new Float32Array(N*4),tam:new Float32Array(N),v:new Float32Array(N*3),t:new Float32Array(N),T:new Float32Array(N).fill(1),s:new Float32Array(N),gr:new Float32Array(N),al:new Float32Array(N)};
     g.setAttribute("position",new T.BufferAttribute(o.pos,3));g.setAttribute("col",new T.BufferAttribute(o.col,4));g.setAttribute("tam",new T.BufferAttribute(o.tam,1));o.g=g;
-    o.mat=new T.ShaderMaterial({uniforms:{m:{value:texBrillo},alto:{value:600}},transparent:true,depthWrite:false,blending:ad?T.AdditiveBlending:T.NormalBlending,vertexShader:"attribute vec4 col;attribute float tam;uniform float alto;varying vec4 c;void main(){c=col;vec4 p=modelViewMatrix*vec4(position,1.);gl_PointSize=min(160.,tam*alto/-p.z);gl_Position=projectionMatrix*p;}",fragmentShader:"uniform sampler2D m;varying vec4 c;void main(){float a=texture2D(m,gl_PointCoord).a;gl_FragColor=vec4(c.rgb,c.a*a);}"});
+    o.mat=new T.ShaderMaterial({uniforms:{m:{value:texBrillo},alto:{value:600}},transparent:true,depthWrite:false,blending:ad?T.AdditiveBlending:T.NormalBlending,vertexShader:"attribute vec4 col;attribute float tam;uniform float alto;varying vec4 c;void main(){c=col;vec4 p=modelViewMatrix*vec4(position,1.);gl_PointSize=min("+(SUAVE?"70.":"160.")+",tam*alto/-p.z);gl_Position=projectionMatrix*p;}",fragmentShader:"uniform sampler2D m;varying vec4 c;void main(){float a=texture2D(m,gl_PointCoord).a;gl_FragColor=vec4(c.rgb,c.a*a);}"});
     o.m=new T.Points(g,o.mat);o.m.frustumCulled=false;o.m.renderOrder=ad?12:11;return o}
   pon(o,x,y,z,vx,vy,vz,vida,tam,c,gr,al){const i=o.i=(o.i+1)%o.N,j=i*3;o.pos[j]=x;o.pos[j+1]=y;o.pos[j+2]=z;o.v[j]=vx;o.v[j+1]=vy;o.v[j+2]=vz;o.t[i]=o.T[i]=vida;o.s[i]=tam;o.gr[i]=gr;o.al[i]=al;o.col[i*4]=c[0];o.col[i*4+1]=c[1];o.col[i*4+2]=c[2]}
   chispa(x,y,z,vx,vy,vz,vida,tam,c,gr=5){this.pon(this.a,x,y,z,vx,vy,vz,vida,tam,c,gr,1)}
@@ -155,7 +156,7 @@ class Fuegos{
   estalla(x,y,z,n,f,c,tam=.5,gr=7){for(let i=0;i<n;i++){const a=Math.random()*TAU,u=Math.random()*2-1,r=Math.sqrt(1-u*u),q=f*azar(.35,1);this.chispa(x,y,z,Math.cos(a)*r*q,Math.abs(u)*q*.9+1,Math.sin(a)*r*q,azar(.4,1),azar(.5,1)*tam,Math.random()<.25?[1,1,.85]:c,gr)}}
   cohete(){ // fuegos artificiales sobre las montañas
     const a=Math.random()*TAU,R=azar(75,115),x=Math.cos(a)*R,z=Math.sin(a)*R,y=azar(30,52),c=elige([[1,.35,.25],[1,.82,.25],[.3,.95,.85],[1,.5,.85],[.5,.7,1]]);
-    for(let i=0;i<90;i++){const b=Math.random()*TAU,u=Math.random()*2-1,r=Math.sqrt(1-u*u),q=azar(9,13);this.chispa(x,y,z,Math.cos(b)*r*q,u*q,Math.sin(b)*r*q,azar(1,1.9),azar(1.4,2.4),c,3.5)}}
+    for(let i=0;i<(SUAVE?36:90);i++){const b=Math.random()*TAU,u=Math.random()*2-1,r=Math.sqrt(1-u*u),q=azar(9,13);this.chispa(x,y,z,Math.cos(b)*r*q,u*q,Math.sin(b)*r*q,azar(1,1.9),azar(1.4,2.4),c,3.5)}}
   tick(dt,alto){for(const o of [this.a,this.b]){o.mat.uniforms.alto.value=alto;for(let i=0;i<o.N;i++){if(o.t[i]<=0){o.tam[i]=0;continue}o.t[i]-=dt;const j=i*3,k=Math.max(0,o.t[i]/o.T[i]);o.v[j+1]-=o.gr[i]*dt;const f=1-1.1*dt;o.v[j]*=f;o.v[j+2]*=f;o.pos[j]+=o.v[j]*dt;o.pos[j+1]+=o.v[j+1]*dt;o.pos[j+2]+=o.v[j+2]*dt;if(o.pos[j+1]<.06&&o===this.a){o.pos[j+1]=.06;o.v[j+1]*=-.35}o.tam[i]=o===this.a?o.s[i]*(.35+.65*k):o.s[i]*(1.7-k);o.col[i*4+3]=o.al[i]*(o===this.a?Math.min(1,k*2):k)}
     o.g.attributes.position.needsUpdate=o.g.attributes.col.needsUpdate=o.g.attributes.tam.needsUpdate=true}}
 }
