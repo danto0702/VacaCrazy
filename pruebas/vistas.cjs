@@ -1,0 +1,23 @@
+const {abre,U}=require('./t.cjs');const J={
+ esp:[{},()=>{pref.rol='e';solo();S0.previa=.05},7],
+ vaca:[{},()=>{pref.rol='v';solo();S0.previa=.05},5],
+ calle:[{},()=>{pref.rol='v';pref.mapa='calle';solo();S0.previa=.05},5],
+ movil:[{viewport:{width:390,height:844},hasTouch:true,isMobile:true},()=>{pref.rol='e';solo();S0.previa=.05},5],
+ cerca:[{},()=>{pref.rol='v';solo();S0.previa=1e9;const o=camara;S0.j[0].x=1000;S0.j[0].y=1290;S0.j[0].dir=1.9;const e=S0.j[3];e.x=1060;e.y=1300;e.dir=1.5;const q=S0.j[4];q.x=940;q.y=1310;q.dir=1.2;q.toreo=.5;S0.lider=e.id;S0.perro.x=1010;S0.perro.y=1330;S0.perro.dir=1.4;camara=()=>{cam.position.set(1,4,33.5);cam.lookAt(.5,2.3,24.5)};document.querySelector('#hud').style.display='none'},3],
+ sur:[{},()=>{pref.rol='v';solo();S0.previa=1e9;camara=()=>{cam.position.set(-6,9,8);cam.lookAt(-10,4,34)};document.querySelector('#hud').style.display='none'},2],
+ norte:[{},()=>{pref.rol='v';solo();S0.previa=1e9;camara=()=>{cam.position.set(-14,7,-10);cam.lookAt(-24,6,-34)};document.querySelector('#hud').style.display='none'},2],
+ este:[{},()=>{pref.rol='v';solo();S0.previa=1e9;camara=()=>{cam.position.set(6,8,16);cam.lookAt(36,3,2)};document.querySelector('#hud').style.display='none'},2],
+ oeste:[{},()=>{pref.rol='v';solo();S0.previa=1e9;camara=()=>{cam.position.set(-4,8,22);cam.lookAt(-36,3,6)};document.querySelector('#hud').style.display='none'},2],
+ pp:[{viewport:{width:1100,height:1100}},()=>{pref.rol='v';solo();S0.previa=1e9;esc.fog.far=900;esc.fog.near=300;for(const c of mundo.copas)c.m.material.opacity=1;camara=()=>{cam.far=400;cam.fov=50;cam.updateProjectionMatrix();cam.position.set(0,78,.1);cam.up.set(0,0,-1);cam.lookAt(0,0,0)};document.querySelector('#hud').style.display='none'},2],
+ cas:[{},()=>{pref.rol='v';solo();S0.previa=1e9;camara=()=>{cam.position.set(-4,3.6,29);cam.lookAt(-5.2,2.3,39)};document.querySelector('#hud').style.display='none'},2],
+ tar:[{},()=>{pref.rol='v';solo();S0.previa=1e9;camara=()=>{cam.position.set(-13,5,17);cam.lookAt(-17.5,3.2,1.5)};document.querySelector('#hud').style.display='none'},2],
+ mon:[{},()=>{pref.rol='v';solo();S0.previa=1e9;camara=()=>{cam.position.set(7.5,4.2,13);cam.lookAt(0,4,1.5)};document.querySelector('#hud').style.display='none'},2],
+ igl:[{},()=>{pref.rol='v';solo();S0.previa=1e9;camara=()=>{cam.position.set(-27,3.4,-12);cam.lookAt(-18,6.5,-36)};document.querySelector('#hud').style.display='none'},2],
+ alc:[{},()=>{pref.rol='v';solo();S0.previa=1e9;camara=()=>{cam.position.set(-27,4,18);cam.lookAt(-19,4,37)};document.querySelector('#hud').style.display='none'},2],
+ cra6:[{},()=>{pref.rol='v';solo();S0.previa=1e9;camara=()=>{cam.position.set(28,5,22);cam.lookAt(36,2.5,-6)};document.querySelector('#hud').style.display='none'},2],
+ cra5:[{},()=>{pref.rol='v';solo();S0.previa=1e9;camara=()=>{cam.position.set(-29,5,-22);cam.lookAt(-36,2.5,6)};document.querySelector('#hud').style.display='none'},2],
+ ne:[{},()=>{pref.rol='v';solo();S0.previa=1e9;camara=()=>{cam.position.set(8,5,-20);cam.lookAt(20,3,-36)};document.querySelector('#hud').style.display='none'},2],
+ cot:[{},()=>{pref.rol='v';solo();S0.previa=1e9;camara=()=>{cam.position.set(10,5,20);cam.lookAt(22,3,37)};document.querySelector('#hud').style.display='none'},2],
+ so:[{},()=>{pref.rol='v';solo();S0.previa=1e9;camara=()=>{cam.position.set(-10,8,9);cam.lookAt(-25,1,24)};document.querySelector('#hud').style.display='none'},2],
+ casita:[{},()=>{pref.rol='v';solo();S0.previa=1e9;camara=()=>{cam.position.set(12,4,8);cam.lookAt(21,2,-2)};document.querySelector('#hud').style.display='none'},2]};
+(async()=>{await Promise.all(process.argv.slice(2).map(async k=>{const [o,f,t]=J[k];const {b,p}=await abre(o);await p.goto(U);await p.waitForFunction(()=>document.body.classList.contains('listo'));await p.waitForTimeout(400);await p.evaluate(f);if(/esp|vaca|calle|movil/.test(k)){await p.keyboard.down('w');if(k!='esp')await p.keyboard.press('Space')}await p.waitForTimeout(t*1000);await p.screenshot({path:`v_${k}.png`});if(p.errs.length)console.log(k,p.errs);await b.close()}))})()

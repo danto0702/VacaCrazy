@@ -1,0 +1,19 @@
+{
+  "name": "vacas-locas-abrego",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Vacas Locas Ábrego 3D: juego web y sus pruebas",
+  "scripts": {
+    "armar": "bash armar.sh",
+    "servir": "python3 -m http.server 8123",
+    "mapa": "node pruebas/mapa.cjs",
+    "balance": "node pruebas/balance.cjs src/sim.js 40 parque 3-3,4-4,1-1"
+  },
+  "devDependencies": {
+    "@fontsource/lilita-one": "^5.3.1",
+    "@fontsource/nunito": "^5.3.1",
+    "playwright": "^1.56.0",
+    "three": "0.128.0",
+    "tone": "14.8.49"
+  }
+}

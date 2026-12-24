@@ -1,0 +1,13 @@
+// Abre el juego como lo hace el enlace de Claude: marco aislado sin almacenamiento, con su política de seguridad, y procesador lento.
+const http=require('http'),fs=require('fs');const {abre}=require('./t.cjs');
+const H=fs.readFileSync(__dirname+'/../vacas_locas_abrego.html'),lento=+(process.argv[2]||4),SIN=process.argv[3]==="sinlib";
+const CSP="default-src 'none'; script-src http://localhost:8124 'unsafe-inline' 'unsafe-eval' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src data: https://fonts.gstatic.com; img-src data: blob:; media-src data: blob:; worker-src blob:; connect-src 'self' data: blob:";
+const s=http.createServer((q,r)=>{if(q.url==='/'){r.setHeader('content-type','text/html');return r.end('<body style="margin:0"><iframe sandbox="allow-scripts" allow="autoplay" src="/j" style="border:0;width:100vw;height:100vh"></iframe>')}if(/^\/vacas_locas_lib\//.test(q.url)&&!SIN){r.setHeader('content-type','text/javascript');return r.end(fs.readFileSync(__dirname+'/..'+q.url))}if(q.url==='/j'){r.setHeader('content-type','text/html; charset=utf-8');r.setHeader('content-security-policy',CSP);return r.end(H)}r.statusCode=404;r.end()}).listen(8124,async()=>{
+ const {b,p}=await abre({viewport:{width:360,height:740},isMobile:true,hasTouch:true});p.on('console',m=>/refused|violat|error/i.test(m.text())&&!/GL|GPU/.test(m.text())&&console.log('  consola:',m.text().slice(0,220)));
+ const cdp=await p.context().newCDPSession(p);await cdp.send('Emulation.setCPUThrottlingRate',{rate:lento});
+ const t=Date.now();await p.goto('http://localhost:8124/');const f=p.frames()[1];await f.waitForFunction(()=>document.body.classList.contains('listo'),null,{timeout:60000}).catch(()=>console.log('NO QUEDA LISTO'));console.log('listo en',Date.now()-t,'ms');
+ await f.evaluate(()=>{window._g=[];let a=performance.now();const k=()=>{const n=performance.now();_g.push([Math.round(n),Math.round(n-a)]);a=n;requestAnimationFrame(k)};k()});
+ await p.waitForTimeout(2500);const antes=await f.evaluate(()=>{const v=_g.map(x=>x[1]);_g.length=0;return {cuadros:v.length,peor:Math.max(...v)}});console.log('menu',antes);
+ await f.locator('#rapido').tap();await p.waitForTimeout(12000);
+ console.log('partida',await f.evaluate(()=>({modo,cuadros:_g.length,peores:_g.map(x=>x[1]).sort((a,b)=>b-a).slice(0,8),t:S0&&S0.t,fase:S0&&S0.fase,musica:Son.suena,listo:Son.listo,calidad,ligero,fps:Math.round(fps*10)/10,ctx:window.Tone&&Tone.context.state})));
+ await p.screenshot({path:'marco.png'});console.log(p.errs);await b.close();s.close()});

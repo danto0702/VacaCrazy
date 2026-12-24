@@ -1,0 +1,18 @@
+const {abre,U}=require('./t.cjs');(async()=>{const q=process.argv[2];const o={viewport:{width:500,height:320}};const {b,c,p}=await abre(o);
+let p2;const real=q.startsWith('?real');p2=await c.newPage();p2.errs=[];p2.on('pageerror',e=>p2.errs.push(e.message));p2.on('console',m=>{if(/error|warn/.test(m.type())&&!/GL Driver|Accurate|Failed to load|AudioContext/.test(m.text()))p2.errs.push(m.text())});
+for(const x of [p,p2]){await x.goto(U+q);await x.waitForFunction(()=>document.body.classList.contains('listo'))}
+await p.evaluate(()=>{pref.nombre='Ana';pref.rol='v';calidad=0;escala();panel('hOnline');abreOnline()});await p.waitForTimeout(700);await p.click('#crear');await p.waitForSelector('#hSala:not([hidden])',{timeout:15000});const cod=await p.textContent('#cod');console.log('sala',cod);
+await p2.evaluate(()=>{pref.nombre='Beto <b>';pref.rol='e';calidad=0;escala();panel('hOnline');abreOnline()});await p2.waitForSelector('#salas li',{timeout:12000});console.log('lista:',await p2.textContent('#salas li'));
+await p2.click('#salas li button');await p2.waitForSelector('#hSala:not([hidden])',{timeout:12000});await p.waitForFunction(()=>linea.sala.jug.length===2);console.log('bandos:',await p2.textContent('#lv'),'|',await p2.textContent('#le'));
+await p2.click('#uv');await p.waitForFunction(()=>linea.sala.jug[1].r==='v',null,{timeout:8000});await p2.click('#ue');await p.waitForFunction(()=>linea.sala.jug[1].r==='e',null,{timeout:8000});await p.waitForTimeout(6500);
+console.log('rtc',await p.evaluate(()=>Object.values(linea.con).map(k=>k.dc&&k.dc.readyState)),'rele',await p2.evaluate(()=>!!linea.cr));
+await p.click('#inicia');await p2.waitForFunction(()=>modo==='cliente'&&S0.fase==='juego',null,{timeout:20000});
+const id=await p2.evaluate(()=>yoId);const a=await p.evaluate(i=>{const q=S0.j.find(p=>p.id===i);return [q.x,q.y]},id);
+await p2.evaluate(()=>{tec.add('KeyW');EN.p=true;EN.s=true});await p2.waitForTimeout(1500);
+const d=await p.evaluate(i=>{const q=S0.j.find(p=>p.id===i);return {x:q.x,y:q.y,cd1:q.cd1,cd2:q.cd2,t:S0.t}},id);const v=await p2.evaluate(()=>{const q=yo();return {x:q.x,y:q.y,t:S0.t,ev:uEv,g:S0.g.length,m:S0.lat}});
+console.log('movio',Math.hypot(d.x-a[0],d.y-a[1])|0,'cd',d.cd1>0,d.cd2>0,'desfase pos',Math.hypot(d.x-v.x,d.y-v.y)|0,'reloj',(d.t-v.t).toFixed(2),'premios',v.g);
+await p.evaluate(()=>{S0.t=1.2});await p2.waitForSelector('#fin:not([hidden])',{timeout:20000});await p.waitForSelector('#fin:not([hidden])',{timeout:20000});console.log('fin igual',await p.textContent('#fv')===await p2.textContent('#fv'),await p.textContent('#fv'),await p2.textContent('#fv'));
+await p.click('#otra');await p2.waitForSelector('#hSala:not([hidden])',{timeout:12000});console.log('volvió a la sala');await p.waitForTimeout(500);await p.click('#inicia');await p2.waitForFunction(()=>modo==='cliente'&&S0.fase!=='fin',null,{timeout:20000});
+await p2.evaluate(()=>alMenu());await p.waitForFunction(()=>S0.j.every(q=>q.bot||q.id===yoId),null,{timeout:12000});console.log('invitado sale -> bot');
+await p2.evaluate(()=>{panel('hOnline');abreOnline()});await p2.waitForSelector('#salas li button',{timeout:12000});await p2.click('#salas li button');await p2.waitForFunction(()=>modo==='cliente'&&S0.fase==='juego',null,{timeout:15000});console.log('reingreso en juego ok');
+await p.evaluate(()=>alMenu());await p2.waitForFunction(()=>modo==='menu',null,{timeout:14000});console.log('anfitrión cierra -> menú; aviso:',await p2.textContent('#avisos'));console.log(p.errs.filter(e=>!/Accurate/.test(e)),p2.errs);await b.close()})().catch(e=>{console.log('FALLA',process.argv[2],e.message.slice(0,500));process.exit(1)})
