@@ -1,5 +1,7 @@
 # Vacas Locas Ábrego 3D — Fiesta de Fuego Online
 
+**Jugar: https://pascalia.lat/vacas-locas/**
+
 Juego web de acción asimétrica ambientado en las fiestas de Ábrego, Norte de Santander. Las **vacas locas** persiguen y lanzan cucaracheros; los **espectadores** recogen premios y torean. Partidas de 2 minutos, en solitario con bots o en línea hasta 4 contra 4, en celular y computador.
 
 ![Parque Principal](docs/capturas/parque.jpg)

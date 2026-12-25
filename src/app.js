@@ -191,8 +191,10 @@ function cuadro(n){
 let sinGL=false,tGL=0;
 lz.addEventListener("webglcontextlost",e=>{e.preventDefault();sinGL=true;lz.style.visibility="hidden";guarda.pon({graficos:"suaves"});tGL=setTimeout(()=>{$("#sinGraf").hidden=false},2500)});
 lz.addEventListener("webglcontextrestored",()=>{clearTimeout(tGL);$("#sinGraf").hidden=true;calidad=0;ligero=2;escala();if(mundo&&SUAVE){mundo.cola=mundo.g.children.filter(o=>o.visible);for(const o of mundo.cola)o.visible=false}setTimeout(()=>{sinGL=false;ant=performance.now();lz.style.visibility=""},400)});
-$("#recarga").onclick=()=>location.reload();
-$("#graf").textContent="Gráficos: "+(SUAVE?"suaves":"altos");$("#graf").onclick=()=>{guarda.pon({graficos:SUAVE?"altos":"suaves"});location.reload()};
+// si no hay permiso para guardar preferencias, la elección viaja en la dirección
+const reabre=g=>{guarda.pon({graficos:g});if(guarda.lee().graficos===g&&!/[?&]graficos=/.test(location.search))return location.reload();const u=new URL(location.href);u.searchParams.set("graficos",g);location.replace(u)};
+$("#recarga").onclick=()=>reabre("suaves");
+$("#graf").textContent="Gráficos: "+(SUAVE?"suaves":"altos");$("#graf").onclick=()=>reabre(SUAVE?"altos":"suaves");
 // el anfitrión sigue simulando aunque su pestaña quede en segundo plano
 try{const w=new Worker(URL.createObjectURL(new Blob(["setInterval(()=>postMessage(0),50)"])));w.onmessage=()=>{if(document.hidden&&modo!=="menu"&&modo!=="solo"&&S0){const n=performance.now(),d=(n-ant)/1000;if(d>.04){ant=n;avanza(Math.min(.25,d))}}}}catch(e){}
 document.addEventListener("visibilitychange",()=>{if(document.hidden){tec.clear();if(modo==="solo"&&S0&&S0.fase!=="fin")abrePausa()}});

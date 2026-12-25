@@ -4,5 +4,5 @@ exports.abre=async(o={},b0)=>{const b=b0||await chromium.launch({proxy:process.e
 const prep=async c=>{const h={'access-control-allow-origin':'*'};await c.route(/jsdelivr|unpkg/,r=>{const u=r.request().url();const f=/three/.test(u)?'three/build/three.min.js':'tone/build/Tone.js';r.fulfill({path:L+f,contentType:'text/javascript',headers:h})});
  await c.route(/fonts\.googleapis/,r=>r.fulfill({contentType:'text/css',body:`@font-face{font-family:"Lilita One";src:url(https://fonts.gstatic.com/lil.woff2)}@font-face{font-family:Nunito;font-weight:600;src:url(https://fonts.gstatic.com/n6.woff2)}@font-face{font-family:Nunito;font-weight:800;src:url(https://fonts.gstatic.com/n8.woff2)}`}));
  const F={lil:'@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff2',n6:'@fontsource/nunito/files/nunito-latin-600-normal.woff2',n8:'@fontsource/nunito/files/nunito-latin-800-normal.woff2'};await c.route(/fonts\.gstatic/,r=>{const k=/(\w+)\.woff2/.exec(r.request().url());r.fulfill({path:L+F[k?k[1]:'lil'],contentType:'font/woff2',headers:h})});
- await c.addInitScript(()=>{try{localStorage.setItem('pascalia_consentimiento',JSON.stringify({v:1,preferencias:true}))}catch(e){}})};
-exports.U='http://localhost:8123/vacas_locas_abrego.html';
+ if(!process.env.NUEVO)await c.addInitScript(()=>{try{localStorage.setItem('pascalia_consentimiento',JSON.stringify({v:1,preferencias:true}))}catch(e){}})};
+exports.U=process.env.SITIO||'http://localhost:8123/vacas_locas_abrego.html';

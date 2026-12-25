@@ -1,0 +1,2 @@
+// Imagen que se ve al compartir el enlace (1200×630).
+const {abre,U}=require('./t.cjs');(async()=>{const {b,p}=await abre({viewport:{width:1200,height:630}});await p.goto(U);await p.waitForFunction(()=>document.body.classList.contains('listo'));await p.addStyleTag({content:'#menu .pila,#menu .tb,#legal{display:none!important}'});await p.waitForTimeout(3000);await p.screenshot({path:'portada.jpg',type:'jpeg',quality:86});await b.close()})()

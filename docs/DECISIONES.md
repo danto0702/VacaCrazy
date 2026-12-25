@@ -41,7 +41,7 @@ La Calle Real en 4 contra 4 favorece a las vacas.
 
 ## Pendiente
 - [ ] Probar en celulares físicos.
-- [ ] Probar una sala entre dos equipos en redes distintas: las pruebas en línea se hicieron en un solo equipo.
+- [ ] Probar una sala entre dos equipos en redes distintas: con el servidor real ya se probó, pero en un solo equipo.
 - [ ] Permiso para usar nombres de negocios reales, o cambiarlos.
 - [ ] Proyecto de Supabase propio para las salas.
 - [ ] Revisión jurídica de los avisos antes de lanzar.
