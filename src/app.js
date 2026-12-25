@@ -197,7 +197,7 @@ $("#recarga").onclick=()=>reabre("suaves");
 $("#graf").textContent="Gráficos: "+(SUAVE?"suaves":"altos");$("#graf").onclick=()=>reabre(SUAVE?"altos":"suaves");
 // el anfitrión sigue simulando aunque su pestaña quede en segundo plano
 try{const w=new Worker(URL.createObjectURL(new Blob(["setInterval(()=>postMessage(0),50)"])));w.onmessage=()=>{if(document.hidden&&modo!=="menu"&&modo!=="solo"&&S0){const n=performance.now(),d=(n-ant)/1000;if(d>.04){ant=n;avanza(Math.min(.25,d))}}}}catch(e){}
-document.addEventListener("visibilitychange",()=>{if(document.hidden){tec.clear();if(modo==="solo"&&S0&&S0.fase!=="fin")abrePausa()}});
+document.addEventListener("visibilitychange",()=>{Son.oculta(document.hidden);if(document.hidden){tec.clear();if(modo==="solo"&&S0&&S0.fase!=="fin")abrePausa()}});
 
 /* ---------- menús ---------- */
 function aviso(t){const d=document.createElement("div");d.textContent=t;$("#avisos").append(d);setTimeout(()=>d.classList.add("va"),3400);setTimeout(()=>d.remove(),3800)}
@@ -273,7 +273,7 @@ $("#inicia").onclick=()=>{const s=linea.sala,b=bots(4,4,.6),n=r=>s.jug.filter(j=
 addEventListener("pagehide",()=>{if(linea&&linea.sala)linea.cierra()});
 
 /* ---------- arranque ---------- */
-for(const e of ["pointerdown","pointerup","touchend","click","keydown"])addEventListener(e,()=>{if(pref.sonido)Son.inicia()},{capture:true,passive:true});Son.on=pref.sonido;
+for(const e of ["pointerdown","pointerup","touchend","click","keydown"])addEventListener(e,()=>{if(pref.sonido)Son.inicia()},{capture:true,passive:true});Son.on=pref.sonido;if(pref.sonido)setTimeout(()=>Son.prepara(),900);
 function arranca(){
   escala();ponPad(pad);pintaSon();pinta();fondo();panel("hInicio");document.body.classList.add("listo");requestAnimationFrame(cuadro);
   // la franja legal del sitio va dentro del menú, no debajo del juego

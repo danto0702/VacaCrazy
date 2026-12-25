@@ -24,6 +24,11 @@ Android solo permite el sonido al levantar el dedo: el juego lo pide en cada ges
 
 No usar canciones comerciales de papayera sin permiso. Hacen falta dos: el del autor o su editora por la obra, y el del dueño de la grabación. En Colombia la obra se protege durante la vida del autor y 80 años más (Ley 23 de 1982).
 
+## Sonido en iPhone
+- El iPhone solo da permiso de sonido dentro del propio gesto: Tone se carga antes (`Son.prepara`) y `resume()` se llama de inmediato en cada gesto.
+- El interruptor lateral de silencio apaga el audio web. Se pide `navigator.audioSession.type="playback"`; en iOS anteriores a 16.4 se reproduce un audio mudo en bucle. El botón de sonido del juego sigue mandando.
+- Pruebas: `IOS=1 node pruebas/sonido.cjs` simula la regla del gesto y `node pruebas/iphone_viejo.cjs` el respaldo. Son simulaciones en Chromium, no reemplazan un iPhone real.
+
 ## Gráficos suaves
 Un celular Android real perdió los gráficos en el menú (`webglcontextlost`). Las pantallas táctiles arrancan ahora en gráficos suaves (`SUAVE` en `src/mundo.js`): menos triángulos y luces, sin sombras calculadas, mundo por losas que entra de a poco y menú a 24 cuadros por segundo. Se cambia en el menú o con `?graficos=altos|suaves`. Si aun así se pierden los gráficos, el juego se recupera o muestra un botón para volver a empezar.
 
