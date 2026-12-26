@@ -1,8 +1,9 @@
+// Dos jugadores en línea. Aquí se prueba la red: el pintado se apaga porque dos escenas a la vez no caben en un equipo sin tarjeta gráfica (la imagen la cubren ui, vistas y perdida).
 const {abre,U}=require('./t.cjs');(async()=>{const q=process.argv[2];const o={viewport:{width:500,height:320}};const {b,c,p}=await abre(o);
 let p2;const real=q.startsWith('?real');p2=await c.newPage();p2.errs=[];p2.on('pageerror',e=>p2.errs.push(e.message));p2.on('console',m=>{if(/error|warn/.test(m.type())&&!/GL Driver|Accurate|Failed to load|AudioContext/.test(m.text()))p2.errs.push(m.text())});
-for(const x of [p,p2]){await x.goto(U+q);await x.waitForFunction(()=>document.body.classList.contains('listo'))}
-await p.evaluate(()=>{pref.nombre='Ana';pref.rol='v';calidad=0;escala();panel('hOnline');abreOnline()});await p.waitForTimeout(700);await p.click('#crear');await p.waitForSelector('#hSala:not([hidden])',{timeout:15000});const cod=await p.textContent('#cod');console.log('sala',cod);
-await p2.evaluate(()=>{pref.nombre='Beto <b>';pref.rol='e';calidad=0;escala();panel('hOnline');abreOnline()});await p2.waitForSelector('#salas li',{timeout:12000});console.log('lista:',await p2.textContent('#salas li'));
+for(const x of [p,p2]){await x.goto(U+q+'&graficos=suaves');await x.waitForFunction(()=>document.body.classList.contains('listo'));await x.evaluate(()=>{lente.dibuja=()=>{}})}
+await p.evaluate(()=>{pref.nombre='Ana';pref.rol='v';nivelR=4;escala();panel('hOnline');abreOnline()});await p.waitForTimeout(700);await p.click('#crear');await p.waitForSelector('#hSala:not([hidden])',{timeout:15000});const cod=await p.textContent('#cod');console.log('sala',cod);
+await p2.evaluate(()=>{pref.nombre='Beto <b>';pref.rol='e';nivelR=4;escala();panel('hOnline');abreOnline()});await p2.waitForSelector('#salas li',{timeout:12000});console.log('lista:',await p2.textContent('#salas li'));
 await p2.click('#salas li button');await p2.waitForSelector('#hSala:not([hidden])',{timeout:12000});await p.waitForFunction(()=>linea.sala.jug.length===2);console.log('bandos:',await p2.textContent('#lv'),'|',await p2.textContent('#le'));
 await p2.click('#uv');await p.waitForFunction(()=>linea.sala.jug[1].r==='v',null,{timeout:8000});await p2.click('#ue');await p.waitForFunction(()=>linea.sala.jug[1].r==='e',null,{timeout:8000});await p.waitForTimeout(6500);
 console.log('rtc',await p.evaluate(()=>Object.values(linea.con).map(k=>k.dc&&k.dc.readyState)),'rele',await p2.evaluate(()=>!!linea.cr));

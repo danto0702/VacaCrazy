@@ -22,7 +22,7 @@
 El videojuego adopta un estilo **3D estilizado, colorido y cálido**, inspirado en juegos de aventura modernos con proporciones *chibi*:
 
 * **Personajes expresivos:** Modelos 3D con cabezas estilizadas, facciones amigables, accesorios detallados (sombreros, mochilas, ponchos) y animaciones fluidas de carrera, giro y acciones especiales.
-* **Iluminación y atmósfera nocturna:** Escenarios ambientados en noche festiva con faroles de luz cálida, guirnaldas luminosas, luciérnagas ambientales y un horizonte rodeado por las montañas andinas del valle de Ábrego.
+* **Iluminación y atmósfera:** Escenarios ambientados al atardecer de fiesta, con imagen realista (ver `DECISIONES.md`), con faroles de luz cálida, guirnaldas luminosas, luciérnagas ambientales y un horizonte rodeado por las montañas andinas del valle de Ábrego.
 * **Efectos pirotécnicos en tiempo real:** Sistemas de partículas 3D para chispas doradas, estelas de fuego, nubes de humo y destellos al lanzar pólvora o activar embestidas.
 * **Interfaz temática (HUD):** Paneles translúcidos con bordes dorados/madera cálida, tipografía festiva y un **minimapa circular con brújula (`N`)** estilo aventura RPG.
 
@@ -152,7 +152,7 @@ Todo el audio se sintetiza en vivo en el navegador mediante **Tone.js**, sin dep
 ## 9. Arquitectura y Especificaciones Técnicas
 
 * **Formato:** Aplicación web de archivo único autocontenido (`vacas_locas_abrego.html`).
-* **Motor Gráfico 3D:** Three.js (`r128`) sobre WebGL con sombras en tiempo real, geometrías procedurales y sprites para letreros.
+* **Motor Gráfico 3D:** Three.js (`r128`) sobre WebGL 2 con materiales físicos propios, sombras en tiempo real y geometrías procedurales.
 * **Interfaz de Usuario:** HTML5, CSS3 personalizado y Tailwind CSS.
 * **Motor de Audio:** Tone.js (`14.8.49`).
 * **Física y Colisiones:** Sistema de coordenadas lógicas 2D (`2000 × 1600`) mapeado a escala 3D (`0.05` metros por unidad) con detección de colisiones circulares y rectangulares para edificios, árboles, fuente, mobiliario urbano y rebotes de proyectiles.

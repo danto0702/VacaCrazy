@@ -29,10 +29,32 @@ No usar canciones comerciales de papayera sin permiso. Hacen falta dos: el del a
 - El interruptor lateral de silencio apaga el audio web. Se pide `navigator.audioSession.type="playback"`; en iOS anteriores a 16.4 se reproduce un audio mudo en bucle. El botón de sonido del juego sigue mandando.
 - Pruebas: `IOS=1 node pruebas/sonido.cjs` simula la regla del gesto y `node pruebas/iphone_viejo.cjs` el respaldo. Son simulaciones en Chromium, no reemplazan un iPhone real.
 
-## Gráficos suaves
-Un celular Android real perdió los gráficos en el menú (`webglcontextlost`). Las pantallas táctiles arrancan ahora en gráficos suaves (`SUAVE` en `src/mundo.js`): menos triángulos y luces, sin sombras calculadas, mundo por losas que entra de a poco y menú a 24 cuadros por segundo. Se cambia en el menú o con `?graficos=altos|suaves`. Si aun así se pierden los gráficos, el juego se recupera o muestra un botón para volver a empezar.
+## Imagen realista (`src/render.js`)
+A pedido del usuario se abandonó el aspecto de caricatura. Los 12 efectos están activos desde el inicio en los dos niveles de gráficos:
 
-`node pruebas/peso.cjs` mide la carga y `node pruebas/perdida.cjs` simula la pérdida. Referencia en partida: de unos 240 mil triángulos a menos de 105 mil.
+| # | Efecto | Cómo está hecho |
+|---|---|---|
+| 1 | Ruido de superficie | 11 capas (ladrillo, cal, corteza, hierba, tela, metal…) fabricadas en la tarjeta al arrancar; no se descargan texturas |
+| 2 | Relieve (normales) | Las mismas capas guardan la inclinación: juntas, grietas, corteza |
+| 3 | Rugosidad | Por material y por punto: hierro con óxido, vidrio, tela, piel, piedra, charcos |
+| 4 | Oclusión ambiental | Pase de pantalla a media resolución y sombra de contacto pintada en el suelo |
+| 5 | Sombras largas | Sol bajo del occidente con penumbra que crece con la distancia |
+| 6 | Luz a través | Hojas, telas, banderines y piel |
+| 7 | Reflejo planar | La escena se dibuja en espejo para la fuente y los charcos; vidrio y metal reflejan el cielo |
+| 8 | Cáusticas | Sobre el fondo de la fuente |
+| 9 | Borde Fresnel | Personajes, premios y objetos principales |
+| 10 | Niebla y polvo | Bruma por altura, rayos de sol y motas |
+| 11 | Resplandor | Fuego, faroles, guirnaldas y letreros |
+| 12 | Tonos ACES | Exposición contenida para no quemar blancos; además, foco suave de profundidad |
+
+La fiesta pasó de noche cerrada al atardecer: sin un sol bajo no hay sombras largas ni luz a través de las hojas.
+
+**Límite.** Toda la forma se hace por código, sin modelos escaneados: el resultado es realista en luz y materiales, pero no equivale a una foto.
+
+## Dos niveles de gráficos
+Un celular Android real perdió los gráficos en el menú (`webglcontextlost`). Las pantallas táctiles arrancan en «suaves» (`SUAVE`): mismos 12 efectos, con menos triángulos, texturas más pequeñas y menos muestras; sombra y espejo se turnan por cuadro. `NITIDEZ` baja o sube la resolución según los cuadros por segundo. La preferencia guardada cambió de nombre (`graf3`) para que nadie arranque en «altos» por una elección hecha con el dibujo anterior.
+
+Si el celular cierra los gráficos, el juego se recupera solo o muestra un botón. `pruebas/peso.cjs` mide la carga, `pruebas/tiempos.cjs` la reparte por pase y `pruebas/perdida.cjs` simula la pérdida.
 
 ## Balance
 Victorias de las vacas entre bots de nivel 0,6. Son muestras de 20 a 40 partidas: varían unos 15 puntos.

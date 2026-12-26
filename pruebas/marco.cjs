@@ -9,5 +9,5 @@ const s=http.createServer((q,r)=>{if(q.url==='/'){r.setHeader('content-type','te
  await f.evaluate(()=>{window._g=[];let a=performance.now();const k=()=>{const n=performance.now();_g.push([Math.round(n),Math.round(n-a)]);a=n;requestAnimationFrame(k)};k()});
  await p.waitForTimeout(2500);const antes=await f.evaluate(()=>{const v=_g.map(x=>x[1]);_g.length=0;return {cuadros:v.length,peor:Math.max(...v)}});console.log('menu',antes);
  await f.locator('#rapido').tap();await p.waitForTimeout(12000);
- console.log('partida',await f.evaluate(()=>({modo,cuadros:_g.length,peores:_g.map(x=>x[1]).sort((a,b)=>b-a).slice(0,8),t:S0&&S0.t,fase:S0&&S0.fase,musica:Son.suena,listo:Son.listo,calidad,ligero,fps:Math.round(fps*10)/10,ctx:window.Tone&&Tone.context.state})));
+ console.log('partida',await f.evaluate(()=>({modo,cuadros:_g.length,peores:_g.map(x=>x[1]).sort((a,b)=>b-a).slice(0,8),t:S0&&S0.t,fase:S0&&S0.fase,musica:Son.suena,listo:Son.listo,nivelR,fps:Math.round(fps*10)/10,ctx:window.Tone&&Tone.context.state})));
  await p.screenshot({path:'marco.png'});console.log(p.errs);await b.close();s.close()});

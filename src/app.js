@@ -6,24 +6,25 @@ const guarda={lee(){try{return JSON.parse(localStorage.getItem("vacas_locas_pref
   pon(o){try{if(window.PascaliaConsent&&!PascaliaConsent.permitido("preferencias"))return;localStorage.setItem("vacas_locas_prefs",JSON.stringify({...this.lee(),...o}))}catch(e){}}};
 const pref={nombre:"",rol:"e",camara:1,sonido:true,nv:3,ne:3,mapa:"parque",nivel:.6,...guarda.lee()};
 const TACTIL=matchMedia("(pointer:coarse)").matches,CALMA=matchMedia("(prefers-reduced-motion:reduce)").matches;
-let pad=TACTIL,calidad=SUAVE?0:TACTIL?1:2,ligero=0;
+let pad=TACTIL;
+/* Nivel de nitidez: baja sola si el equipo no alcanza. Los 12 efectos siguen encendidos en todos los niveles. */
+const NITIDEZ=SUAVE?[1.3,1.1,.95,.8,.66]:[1.75,1.4,1.15,1,.8];let nivelR=SUAVE?1:0,buenas=0;
 const NOMBRES_V=["Lucero","Azabache","Candelo","Tizón","Relámpago","Pólvora"],NOMBRES_E=["Yuliana","Chepe","Nubia","Ramiro","Doña Carmen","Lalo","Toño","Marleny"];
 
 /* ---------- escena ---------- */
 const lz=$("#lienzo");
-const ren=new T.WebGLRenderer({canvas:lz,antialias:!SUAVE&&devicePixelRatio<2,powerPreference:SUAVE?"default":"high-performance"});
-ren.outputEncoding=T.sRGBEncoding;ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.14;ren.shadowMap.enabled=!SUAVE;ren.shadowMap.type=T.PCFSoftShadowMap;
-const esc=new T.Scene;esc.fog=new T.Fog(lin("#3a2a5e").getHex(),55,210);esc.background=lin("#14133a");
+const ren=new T.WebGLRenderer({canvas:lz,antialias:false,alpha:false,stencil:false,powerPreference:SUAVE?"default":"high-performance"});
+ren.toneMapping=T.NoToneMapping;ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFShadowMap;ren.autoClear=true;fabricaRelieve(ren);
+const esc=new T.Scene;esc.fog=new T.Fog(lin("#6a6078").getHex(),40,260);esc.background=null;
 const cam=new T.PerspectiveCamera(58,1,.3,520);
-esc.add(new T.HemisphereLight(lin("#aab0ff"),lin("#a8674a"),SUAVE?1.2:1.05));
-const luna=new T.DirectionalLight(lin("#c9d2ff"),1.05);luna.shadow.mapSize.set(TACTIL?1024:2048,TACTIL?1024:2048);luna.castShadow=!SUAVE;Object.assign(luna.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:5,far:110});luna.shadow.bias=-.0012;luna.shadow.normalBias=.04;esc.add(luna,luna.target);
-const calidas=(SUAVE?[]:[0,1,2,3]).map(()=>{const l=new T.PointLight(lin("#ffa64a"),1.5,24,1.6);esc.add(l);return l});
-const fuego=(SUAVE?[0]:[0,1]).map(()=>{const l=new T.PointLight(lin("#ff7a24"),0,15,1.5);esc.add(l);return l});
+cam.layers.enable(1); // la capa 1 no sale en los espejos
+const luna=new T.DirectionalLight(0xffffff,1),RS=30;{const n=SUAVE?1024:2048;luna.shadow.mapSize.set(n,n);luna.castShadow=true;Object.assign(luna.shadow.camera,{left:-RS,right:RS,top:RS,bottom:-RS,near:5,far:110});luna.shadow.camera.updateProjectionMatrix();esc.add(luna,luna.target)}
+const lente=new Camara(ren,esc,cam,luna);
 const fx=new Fuegos(esc,TACTIL);
 let mundo=null,anchoV=1,altoV=1;
 function ponMundo(id){if(mundo&&mundo.def.id===id)return;if(mundo){esc.remove(mundo.g);mundo.libera()}mundo=new Mundo(id);esc.add(mundo.g);
-  const L=id==="parque"?[[815,735],[1185,735],[828,945],[1172,945]]:[[180,800],[700,800],[1300,800],[1820,800]];calidas.forEach((l,i)=>l.position.set(X(L[i][0]),5,Z(L[i][1])));pintaMapa()}
-function escala(){anchoV=innerWidth;altoV=innerHeight;const r=Math.min(devicePixelRatio||1,[1,1.4,2][calidad]);ren.setPixelRatio(calidad?r:Math.min(devicePixelRatio||1,[SUAVE?1.25:.85,.8,.6][ligero]));ren.setSize(anchoV,altoV,false);cam.aspect=anchoV/altoV;cam.fov=cam.aspect<1?lim(58+(1-cam.aspect)*26,58,74):56;cam.updateProjectionMatrix();ren.shadowMap.enabled=calidad>0;luna.castShadow=calidad>0}
+  pintaMapa()}
+function escala(){anchoV=innerWidth;altoV=innerHeight;const r=Math.min(devicePixelRatio||1,NITIDEZ[nivelR])*Math.min(1,Math.sqrt(2.6e6/(anchoV*altoV*NITIDEZ[nivelR]**2)));ren.setPixelRatio(Math.max(.5,r));ren.setSize(anchoV,altoV,false);lente.tam(lz.width,lz.height);cam.aspect=anchoV/altoV;cam.fov=cam.aspect<1?lim(58+(1-cam.aspect)*26,58,74):56;cam.updateProjectionMatrix()}
 addEventListener("resize",escala);
 
 /* ---------- estado de la partida ---------- */
@@ -170,29 +171,31 @@ function dibuja(dt){
   if((cohete-=dt)<0){cohete=azar(.8,2.6);fx.cohete()}
   camara(dt);
   const p=yo(),c=p?{x:X(p.x),y:2,z:Z(p.y)}:null,fo=c||{x:0,z:0};
-  luna.position.set(fo.x-22,46,fo.z-26);luna.target.position.set(fo.x,0,fo.z);
+  // el sol sigue al jugador a saltos de un punto del mapa de sombras para que no tiemblen los bordes
+  {const p=RS*2/luna.shadow.mapSize.x*8,d=cam.getWorldDirection(_v),h=Math.hypot(d.x,d.z)||1,x=Math.round((cam.position.x+d.x/h*20)/p)*p,z=Math.round((cam.position.z+d.z/h*20)/p)*p;luna.target.position.set(x,0,z);luna.position.set(x+SOL.x*58,SOL.y*58,z+SOL.z*58)}U.t.value=tiempo;
   // luz real de fuego para las dos vacas más cercanas a la cámara
   const vs=S0.j.filter(q=>q.rol==="v").sort((a,b)=>Math.hypot(X(a.x)-fo.x,Z(a.y)-fo.z)-Math.hypot(X(b.x)-fo.x,Z(b.y)-fo.z));
-  fuego.forEach((l,i)=>{const v=vs[i];if(v){l.position.set(X(v.x)+Math.cos(v.dir)*2.2,4.4,Z(v.y)+Math.sin(v.dir)*2.2);l.intensity=(v.dash>0?4.2:2.3)*(.8+Math.random()*.35)}else l.intensity=0});
+  for(let i=0;i<2;i++){const v=vs[i],q=U.fP.value[i],c=U.fC.value[i];if(v){q.set(X(v.x)+Math.cos(v.dir)*2.1,3.9,Z(v.y)+Math.sin(v.dir)*2.1);const k=(v.dash>0?11:6.5)*(.78+Math.random()*.22+.12*Math.sin(tiempo*23+i));c.set(k,k*.36,k*.085)}else c.set(0,0,0)}lente.foco=Math.max(5,cam.position.distanceTo(c?_v.set(c.x,2,c.z):_v.set(0,2,0)));
   const alto=altoV*ren.getPixelRatio()/(2*Math.tan(cam.fov*Math.PI/360));mundo.partida=S0;mundo.tick(tiempo,dt,alto,cam.position,c);fx.tick(dt,alto);
-  ren.render(esc,cam);hud(dt);
+  lente.dibuja();hud(dt);
 }
 function cuadro(n){
-  requestAnimationFrame(cuadro);const real=(n-ant)/1000;if(real<(modo==="menu"&&SUAVE?.038:.0125)||sinGL)return;ant=n; // tope de 60 cuadros (24 en el menú del celular)
+  requestAnimationFrame(cuadro);const real=(n-ant)/1000;if(real<(modo==="menu"&&SUAVE?.038:.0125)||sinGL||ren.getContext().isContextLost())return;ant=n; // tope de 60 cuadros (24 en el menú del celular)
  if(!S0||!mundo)return;
   // las animaciones se suavizan, pero la partida avanza con el reloj real: en un equipo lento no se congela el conteo
   const dt=Math.min(.1,real),q=pausa&&modo==="solo"?0:dt;tiempo+=q;avanza(q?Math.min(.26,real):0);dibuja(q||1e-4);
   // baja la calidad sola, y rápido, si el equipo no alcanza
   if(document.hidden||real>3){tl=nc=0;return}
   tl+=real;nc++;if(tl<1.5||nc<4)return;fps=nc/tl;tl=nc=0;
-  if(calidad>0?fps<(calidad===2?40:27):ligero<2&&fps<24){if(++malas>=2||fps<14){if(calidad)calidad=fps<14?0:calidad-1;else ligero++;malas=0;escala()}}else malas=0;
+  if(SUAVE&&modo!=="menu"&&nivelR===1&&!malas&&fps>54){if(++buenas===4){nivelR=0;escala()}}else buenas=Math.min(buenas,buenas>=4?4:0);
+  if(fps<(modo==="menu"&&SUAVE?13:SUAVE?27:32)&&nivelR<NITIDEZ.length-1){if(++malas>=2||fps<14){nivelR=Math.min(NITIDEZ.length-1,nivelR+(fps<14?2:1));malas=0;escala()}}else malas=0;
 }
 // si el sistema le quita los gráficos a la página: se deja de dibujar, se pasa a suaves y se ofrece volver a empezar
 let sinGL=false,tGL=0;
-lz.addEventListener("webglcontextlost",e=>{e.preventDefault();sinGL=true;lz.style.visibility="hidden";guarda.pon({graficos:"suaves"});tGL=setTimeout(()=>{$("#sinGraf").hidden=false},2500)});
-lz.addEventListener("webglcontextrestored",()=>{clearTimeout(tGL);$("#sinGraf").hidden=true;calidad=0;ligero=2;escala();if(mundo&&SUAVE){mundo.cola=mundo.g.children.filter(o=>o.visible);for(const o of mundo.cola)o.visible=false}setTimeout(()=>{sinGL=false;ant=performance.now();lz.style.visibility=""},400)});
+lz.addEventListener("webglcontextlost",e=>{e.preventDefault();sinGL=true;lz.style.visibility="hidden";guarda.pon({graf3:"suaves"});tGL=setTimeout(()=>{$("#sinGraf").hidden=false},2500)});
+lz.addEventListener("webglcontextrestored",()=>{clearTimeout(tGL);$("#sinGraf").hidden=true;nivelR=NITIDEZ.length-1;fabricaRelieve(ren);escala();if(mundo&&SUAVE){mundo.cola=mundo.g.children.filter(o=>o.visible);for(const o of mundo.cola)o.visible=false}setTimeout(()=>{sinGL=false;ant=performance.now();lz.style.visibility=""},400)});
 // si no hay permiso para guardar preferencias, la elección viaja en la dirección
-const reabre=g=>{guarda.pon({graficos:g});if(guarda.lee().graficos===g&&!/[?&]graficos=/.test(location.search))return location.reload();const u=new URL(location.href);u.searchParams.set("graficos",g);location.replace(u)};
+const reabre=g=>{guarda.pon({graf3:g});if(guarda.lee().graf3===g&&!/[?&]graficos=/.test(location.search))return location.reload();const u=new URL(location.href);u.searchParams.set("graficos",g);location.replace(u)};
 $("#recarga").onclick=()=>reabre("suaves");
 $("#graf").textContent="Gráficos: "+(SUAVE?"suaves":"altos");$("#graf").onclick=()=>reabre(SUAVE?"altos":"suaves");
 // el anfitrión sigue simulando aunque su pestaña quede en segundo plano
