@@ -72,3 +72,10 @@ La Calle Real en 4 contra 4 favorece a las vacas.
 - [ ] Permiso para usar nombres de negocios reales, o cambiarlos.
 - [ ] Proyecto de Supabase propio para las salas.
 - [ ] Revisión jurídica de los avisos antes de lanzar.
+
+## Pasos entre objetos
+Un jugador reportó que el personaje no cabía por huecos que se veían abiertos. Se usaba un solo círculo (`R_JUG`, 24) para todo, más del doble del cuerpo dibujado. Ahora `R_PASO` (11) sirve para rodear objetos y `R_JUG` queda para quemar, torear y no meterse en las fachadas. Se separaron además los objetos que dejaban rendijas.
+
+`node pruebas/pasos.cjs` busca rendijas y `node pruebas/cruza.cjs` camina por cada hueco. Correrlas al mover cualquier objeto del mapa.
+
+Al abrir los pasos las vacas ganaban el 90 % en el parque; se equilibró con `ritmoV` (velocidad de la vaca por mapa): parque 0,91 y calle 1,025. Con 120 partidas de 3 contra 3 ganan 49 % y 55 %.
