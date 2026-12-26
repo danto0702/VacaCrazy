@@ -78,10 +78,10 @@ vec3 brdf(vec3 N,vec3 V,vec3 L,vec3 al,vec3 F0,float ro,out float nl){
 float caustica(vec2 p){float c=1.;vec2 i=p;for(int n=0;n<4;n++){float q=t*.7*(1.-3.5/float(n+1));i=p+vec2(cos(q-i.x)+sin(q+i.y),sin(q-i.y)+cos(q+i.x));c+=1./length(vec2(p.x/(sin(i.x+q)/.005),p.y/(cos(i.y+q)/.005)));}c=1.17-pow(c/4.,1.4);return min(pow(abs(c),8.),1.6);}
 void main(){
   #ifdef LUZ
-  if(distance(vW,cameraPosition)<4.2+3.4*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))))discard; // un bombillo pegado a la cámara no puede tapar el juego
+  if(distance(vW,cameraPosition)<6.2)discard; // un bombillo pegado a la cámara no puede tapar el juego
   gl_FragColor=vec4(niebla(vC*vC*rim+vC*.8,vW,cameraPosition,sol,t),1.);return;
   #endif
-  if(op<.97&&ign(floor(gl_FragCoord.xy))>op)discard;
+  if(op<.97){vec3 g=floor(vW*2.6);if(op<.03||fract(sin(dot(g,vec3(12.9898,78.233,37.719)))*43758.5453)>op)discard;} // la copa que estorba se deshoja por manojos, sin malla de puntos
   vec3 V=normalize(cameraPosition-vW),No=normalize(vNo);
   #ifndef HOJA
   if(!gl_FrontFacing)No=-No;
@@ -141,7 +141,13 @@ void main(){
   /* 7 · reflejo planar en charcos y piso húmedo */
   vec4 ep=eMat*vec4(vW,1.);vec3 er=texture2D(espejo,ep.xy/ep.w+nn*.03).rgb;float hu=mix(.30*(1.-ms.g),1.,ch);ref=mix(ref,er,hu);F=mix(F,vec3(.05+.95*pow(1.-max(dot(Ng,V),0.),4.)),ch);
   #endif
+  #ifdef HOJA
+  F*=.25;
+  #endif
   c+=ref*F*mix(1.,ao,.7);
+  #ifdef HOJA
+  c=min(c,dif*4.5+.02); // a contraluz brilla, pero no se vuelve papel blanco
+  #endif
   if(fuente.z>0.){vec2 cp=vW.xz-fuente.xy;float dc=length(cp);if(dc<fuente.z+1.5&&vW.y<5.){float bajo=step(vW.y,fuente.w)*step(dc,fuente.z),ca=caustica((bajo>.5?vW.xz:vec2(vW.x+vW.z,vW.y*.8))*2.6);c+=ca*vec3(.75,1.05,1.1)*dif*(bajo*2.6+(1.-bajo)*.55*exp(-(vW.y-fuente.w)*.75)*step(fuente.w,vW.y)*step(dc,fuente.z));}}
   /* 9 · contorno luminoso en los filos */
   c+=pow(1.-nv,3.2)*rim*(vec3(.30,.42,.75)*.8+solC*.30*max(dot(-V,sol)*.6+.4,0.))*(.35+.65*sh);
@@ -155,7 +161,7 @@ const _lisa=(()=>{const t=new T.DataTexture(new Uint8Array([255,255,255,255]),1,
 /* material único del juego. d: variantes · u: valores propios */
 function realista(d={},u={},o={}){
   return new T.ShaderMaterial({uniforms:{...U,map:{value:_lisa},mascara:{value:_lisa},emi:{value:v3()},rim:{value:.12},op:{value:1},uMt:{value:new T.Vector4(0,.8,0,0)},...u},
-    defines:{TOMAS:SUAVE?5:12,BUSCA:SUAVE?3:5,...d},vertexShader:VS,fragmentShader:FS,extensions:{derivatives:true},...o})}
+    defines:{TOMAS:SUAVE?7:12,BUSCA:SUAVE?3:5,...d},vertexShader:VS,fragmentShader:FS,extensions:{derivatives:true},...o})}
 /* agua de la fuente: espejo, ondas y transparencia */
 const matAgua=()=>new T.ShaderMaterial({uniforms:{...U},transparent:true,depthWrite:false,
   vertexShader:"varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}",
@@ -230,7 +236,8 @@ class Camara{
       vec3 m=texture2D(img,v).rgb,a=texture2D(img,v+px*vec2(-1.,-1.)).rgb,b=texture2D(img,v+px*vec2(1.,-1.)).rgb,c=texture2D(img,v+px*vec2(-1.,1.)).rgb,d=texture2D(img,v+px).rgb;
       float la=lu(a),lb=lu(b),lc=lu(c),ld=lu(d),lm=lu(m),mi=min(lm,min(min(la,lb),min(lc,ld))),ma=max(lm,max(max(la,lb),max(lc,ld)));
       if(ma-mi>max(.03,ma*.11)){vec2 g=vec2(-((la+lb)-(lc+ld)),(la+lc)-(lb+ld));float r=1./(min(abs(g.x),abs(g.y))+max((la+lb+lc+ld)*.03,.008));g=clamp(g*r,-6.,6.)*px;vec3 A=.5*(texture2D(img,v-g/6.).rgb+texture2D(img,v+g/6.).rgb),B=A*.5+.25*(texture2D(img,v-g*.5).rgb+texture2D(img,v+g*.5).rgb);float l=lu(B);m=l<mi||l>ma?A:B;}
-      float z=zl(v),co=clamp((z-foco-13.)/50.,0.,1.)*.75+clamp((min(foco*.3,2.2)-z)/2.,0.,1.)*.8;m=mix(m,texture2D(des,v).rgb,clamp(co,0.,1.)); // profundidad de campo
+      if(ma-mi<.35){vec3 su=(a+b+c+d)*.25;m=max(m+(m-su)*NITIDO,min(m,su)*.5);} // devuelve filo a la imagen ampliada
+      float z=zl(v),co=clamp((z-foco-20.)/60.,0.,1.)*.5+clamp((min(foco*.3,2.2)-z)/2.,0.,1.)*.8;m=mix(m,texture2D(des,v).rgb,clamp(co,0.,1.)); // profundidad de campo
       vec2 o=vec2(0.);for(int i=0;i<4;i++)o+=texture2D(oc,v+po*(vec2(mod(float(i),2.),floor(float(i)*.5))*2.-1.)).rg*.25;
       m*=mix(1.,o.r,.92*exp(-z*.012));m+=solC*o.g*vec3(.55,.5,.5);
       m+=texture2D(b1,v).rgb*.20+texture2D(b2,v).rgb*.26; // 11 · resplandor
@@ -238,8 +245,8 @@ class Camara{
       // 12 · curva ACES (ajuste de Stephen Hill)
       m=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777)*m;m=(m*(m+.0245786)-.000090537)/(m*(.983729*m+.432951)+.238081);m=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*m;
       m=clamp(m,0.,1.);m=mix(m*12.92,1.055*pow(m,vec3(1./2.4))-.055,step(.0031308,m));
-      m+=(fract(sin(dot(gl_FragCoord.xy+fract(t)*61.,vec2(12.9898,78.233)))*43758.5453)-.5)*.022;
-      gl_FragColor=vec4(m,1.);}`,{...P,oc:{value:this.o.texture},des:{value:this.d.texture},b1:{value:this.b[1].texture},b2:{value:this.b[3].texture},po:{value:v2()},px:{value:v2()}},{EXPO:"1.02"});
+      m+=(fract(sin(dot(gl_FragCoord.xy+fract(t)*61.,vec2(12.9898,78.233)))*43758.5453)-.5)*.012;
+      gl_FragColor=vec4(m,1.);}`,{...P,oc:{value:this.o.texture},des:{value:this.d.texture},b1:{value:this.b[1].texture},b2:{value:this.b[3].texture},po:{value:v2()},px:{value:v2()}},{EXPO:"1.02",NITIDO:SUAVE?".45":".3"});
   }
   tam(w,h){w=Math.max(8,Math.round(w));h=Math.max(8,Math.round(h));const S=(r,k)=>r.setSize(Math.max(2,w/k|0),Math.max(2,h/k|0));S(this.a,1);S(this.o,2);S(this.q,4);S(this.d,4);S(this.b[0],8);S(this.b[1],8);S(this.b[2],20);S(this.b[3],20);S(this.e,SUAVE?3:2);
     this.P.px.value.set(2/w,2/h);this.mQ.uniforms.px.value.set(1/w,1/h);this.mD.uniforms.px.value.set(4/w,4/h);this.mF.uniforms.px.value.set(1/w,1/h);this.mF.uniforms.po.value.set(1/w,1/h)}

@@ -52,7 +52,7 @@ La fiesta pasó de noche cerrada al atardecer: sin un sol bajo no hay sombras la
 **Límite.** Toda la forma se hace por código, sin modelos escaneados: el resultado es realista en luz y materiales, pero no equivale a una foto.
 
 ## Dos niveles de gráficos
-Un celular Android real perdió los gráficos en el menú (`webglcontextlost`). Las pantallas táctiles arrancan en «suaves» (`SUAVE`): mismos 12 efectos, con menos triángulos, texturas más pequeñas y menos muestras; sombra y espejo se turnan por cuadro. `NITIDEZ` baja o sube la resolución según los cuadros por segundo. La preferencia guardada cambió de nombre (`graf3`) para que nadie arranque en «altos» por una elección hecha con el dibujo anterior.
+Un celular Android real perdió los gráficos en el menú (`webglcontextlost`). Las pantallas táctiles arrancan en «suaves» (`SUAVE`): mismos 12 efectos, con menos triángulos, texturas más pequeñas y menos muestras; sombra y espejo se turnan por cuadro. `NITIDEZ` baja o sube la resolución de la escena según los cuadros por segundo y reintenta subir tras un tropiezo (`pruebas/nitidez.cjs`); el lienzo va aparte y se mantiene fino. En un Xiaomi real la imagen se veía a cuadros porque un solo tirón la dejaba baja, y porque las copas se transparentaban con una malla de puntos; ahora se deshojan por manojos. La preferencia guardada cambió de nombre (`graf3`) para que nadie arranque en «altos» por una elección hecha con el dibujo anterior.
 
 Si el celular cierra los gráficos, el juego se recupera solo o muestra un botón. `pruebas/peso.cjs` mide la carga, `pruebas/tiempos.cjs` la reparte por pase y `pruebas/perdida.cjs` simula la pérdida.
 

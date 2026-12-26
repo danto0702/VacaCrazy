@@ -604,7 +604,7 @@ class Mundo{
     for(let k=0;k<3&&this.cola.length;k++)this.cola.shift().visible=true;
     for(const f of this.anim)f(t,dt);this.matHalo.uniforms.t.value=t;this.matHalo.uniforms.alto.value=alto;this.matHaloAlto.value=alto;
     for(const c of this.copas){ // ¿la copa está entre la cámara y el jugador?
-      let o=1;if(yo){const vx=yo.x-cam.x,vz=yo.z-cam.z,l=vx*vx+vz*vz,u=lim(((c.x-cam.x)*vx+(c.z-cam.z)*vz)/l,0,1),d=Math.hypot(cam.x+vx*u-c.x,cam.z+vz*u-c.z),yy=cam.y+(yo.y-cam.y)*u;if(d<c.r+1.4&&yy>c.y-c.r-1.5&&yy<c.y+c.r+3)o=.2}
+      let o=1;if(yo){const vx=yo.x-cam.x,vz=yo.z-cam.z,l=vx*vx+vz*vz,u=lim(((c.x-cam.x)*vx+(c.z-cam.z)*vz)/l,0,1),d=Math.hypot(cam.x+vx*u-c.x,cam.z+vz*u-c.z),yy=cam.y+(yo.y-cam.y)*u;if(d<c.r+1.4&&yy>c.y-c.r-1.5&&yy<c.y+c.r+3)o=0}
       c.o+=(o-c.o)*Math.min(1,dt*8);c.mat.uniforms.op.value=c.o}
   }
   libera(){U.fuente.value.set(0,0,0,.84);this.g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&!Object.values(MAT).includes(o.material)){const m=o.material.map||o.material.uniforms&&o.material.uniforms.map&&o.material.uniforms.map.value,k=o.material.uniforms&&o.material.uniforms.mascara;for(const t of [m,k&&k.value])if(t&&t!==texBrillo&&t!==_lisa&&t!==_hojas.t)t.dispose();o.material.dispose()}})}

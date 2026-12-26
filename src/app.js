@@ -8,7 +8,8 @@ const pref={nombre:"",rol:"e",camara:1,sonido:true,nv:3,ne:3,mapa:"parque",nivel
 const TACTIL=matchMedia("(pointer:coarse)").matches,CALMA=matchMedia("(prefers-reduced-motion:reduce)").matches;
 let pad=TACTIL;
 /* Nivel de nitidez: baja sola si el equipo no alcanza. Los 12 efectos siguen encendidos en todos los niveles. */
-const NITIDEZ=SUAVE?[1.3,1.1,.95,.8,.66]:[1.75,1.4,1.15,1,.8];let nivelR=SUAVE?1:0,buenas=0;
+// resolución de la escena; el lienzo va aparte y siempre fino, así la imagen no se ve a cuadros
+const NITIDEZ=SUAVE?[2,1.75,1.5,1.25,1,.8]:[2,1.75,1.4,1.15,1,.8];let nivelR=SUAVE?2:1,tope=0,base=0,espera=4,partidaV=null,buenas=0;
 const NOMBRES_V=["Lucero","Azabache","Candelo","Tizón","Relámpago","Pólvora"],NOMBRES_E=["Yuliana","Chepe","Nubia","Ramiro","Doña Carmen","Lalo","Toño","Marleny"];
 
 /* ---------- escena ---------- */
@@ -24,7 +25,7 @@ const fx=new Fuegos(esc,TACTIL);
 let mundo=null,anchoV=1,altoV=1;
 function ponMundo(id){if(mundo&&mundo.def.id===id)return;if(mundo){esc.remove(mundo.g);mundo.libera()}mundo=new Mundo(id);esc.add(mundo.g);
   pintaMapa()}
-function escala(){anchoV=innerWidth;altoV=innerHeight;const r=Math.min(devicePixelRatio||1,NITIDEZ[nivelR])*Math.min(1,Math.sqrt(2.6e6/(anchoV*altoV*NITIDEZ[nivelR]**2)));ren.setPixelRatio(Math.max(.5,r));ren.setSize(anchoV,altoV,false);lente.tam(lz.width,lz.height);cam.aspect=anchoV/altoV;cam.fov=cam.aspect<1?lim(58+(1-cam.aspect)*26,58,74):56;cam.updateProjectionMatrix()}
+function escala(){anchoV=innerWidth;altoV=innerHeight;const D=devicePixelRatio||1,tapa=q=>Math.max(.5,Math.min(D,q,Math.sqrt(2.6e6/(anchoV*altoV)))),r=tapa(NITIDEZ[nivelR]),f=nivelR===NITIDEZ.length-1?r:Math.max(r,tapa(SUAVE?1.75:2));if(ren.getPixelRatio()!==f)ren.setPixelRatio(f);if(lz.width!==Math.floor(anchoV*f)||lz.height!==Math.floor(altoV*f))ren.setSize(anchoV,altoV,false);lente.tam(anchoV*r,altoV*r);cam.aspect=anchoV/altoV;cam.fov=cam.aspect<1?lim(58+(1-cam.aspect)*26,58,74):56;cam.updateProjectionMatrix()}
 addEventListener("resize",escala);
 
 /* ---------- estado de la partida ---------- */
@@ -176,7 +177,7 @@ function dibuja(dt){
   // luz real de fuego para las dos vacas más cercanas a la cámara
   const vs=S0.j.filter(q=>q.rol==="v").sort((a,b)=>Math.hypot(X(a.x)-fo.x,Z(a.y)-fo.z)-Math.hypot(X(b.x)-fo.x,Z(b.y)-fo.z));
   for(let i=0;i<2;i++){const v=vs[i],q=U.fP.value[i],c=U.fC.value[i];if(v){q.set(X(v.x)+Math.cos(v.dir)*2.1,3.9,Z(v.y)+Math.sin(v.dir)*2.1);const k=(v.dash>0?11:6.5)*(.78+Math.random()*.22+.12*Math.sin(tiempo*23+i));c.set(k,k*.36,k*.085)}else c.set(0,0,0)}lente.foco=Math.max(5,cam.position.distanceTo(c?_v.set(c.x,2,c.z):_v.set(0,2,0)));
-  const alto=altoV*ren.getPixelRatio()/(2*Math.tan(cam.fov*Math.PI/360));mundo.partida=S0;mundo.tick(tiempo,dt,alto,cam.position,c);fx.tick(dt,alto);
+  const alto=lente.a.height/(2*Math.tan(cam.fov*Math.PI/360));mundo.partida=S0;mundo.tick(tiempo,dt,alto,cam.position,c);fx.tick(dt,alto);
   lente.dibuja();hud(dt);
 }
 function cuadro(n){
@@ -187,13 +188,16 @@ function cuadro(n){
   // baja la calidad sola, y rápido, si el equipo no alcanza
   if(document.hidden||real>3){tl=nc=0;return}
   tl+=real;nc++;if(tl<1.5||nc<4)return;fps=nc/tl;tl=nc=0;
-  if(SUAVE&&modo!=="menu"&&nivelR===1&&!malas&&fps>54){if(++buenas===4){nivelR=0;escala()}}else buenas=Math.min(buenas,buenas>=4?4:0);
-  if(fps<(modo==="menu"&&SUAVE?13:SUAVE?27:32)&&nivelR<NITIDEZ.length-1){if(++malas>=2||fps<14){nivelR=Math.min(NITIDEZ.length-1,nivelR+(fps<14?2:1));malas=0;escala()}}else malas=0;
+  if(S0!==partidaV){partidaV=S0;tope=base;espera=4} // cada partida empieza sin techo
+  if(mundo.cola.length||(modo!=="menu"&&S0.fase==="previa")){malas=buenas=0;return} // mientras carga no se juzga
+  const piso=modo==="menu"&&SUAVE?13:32;
+  if(fps<piso){buenas=0;if(nivelR<NITIDEZ.length-1&&(++malas>=2||fps<14)){if(malas>=2){tope=nivelR+1;espera=Math.min(40,Math.ceil(espera*1.5))}nivelR=Math.min(NITIDEZ.length-1,nivelR+(fps<14?2:1));malas=0;escala()}}
+  else{malas=0;if(modo!=="menu"&&fps>49&&nivelR>base){if(++buenas>=(nivelR>tope?2:espera)){nivelR--;tope=Math.min(tope,nivelR);buenas=0;escala()}}else buenas=0} // un tropiezo no deja la imagen borrosa para siempre
 }
 // si el sistema le quita los gráficos a la página: se deja de dibujar, se pasa a suaves y se ofrece volver a empezar
 let sinGL=false,tGL=0;
 lz.addEventListener("webglcontextlost",e=>{e.preventDefault();sinGL=true;lz.style.visibility="hidden";guarda.pon({graf3:"suaves"});tGL=setTimeout(()=>{$("#sinGraf").hidden=false},2500)});
-lz.addEventListener("webglcontextrestored",()=>{clearTimeout(tGL);$("#sinGraf").hidden=true;nivelR=NITIDEZ.length-1;fabricaRelieve(ren);escala();if(mundo&&SUAVE){mundo.cola=mundo.g.children.filter(o=>o.visible);for(const o of mundo.cola)o.visible=false}setTimeout(()=>{sinGL=false;ant=performance.now();lz.style.visibility=""},400)});
+lz.addEventListener("webglcontextrestored",()=>{clearTimeout(tGL);$("#sinGraf").hidden=true;nivelR=NITIDEZ.length-1;tope=base=3;fabricaRelieve(ren);escala();if(mundo&&SUAVE){mundo.cola=mundo.g.children.filter(o=>o.visible);for(const o of mundo.cola)o.visible=false}setTimeout(()=>{sinGL=false;ant=performance.now();lz.style.visibility=""},400)});
 // si no hay permiso para guardar preferencias, la elección viaja en la dirección
 const reabre=g=>{guarda.pon({graf3:g});if(guarda.lee().graf3===g&&!/[?&]graficos=/.test(location.search))return location.reload();const u=new URL(location.href);u.searchParams.set("graficos",g);location.replace(u)};
 $("#recarga").onclick=()=>reabre("suaves");
